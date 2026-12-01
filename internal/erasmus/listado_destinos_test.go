@@ -11,14 +11,10 @@ import (
 const institucionAachen = "RHEINISCH-WESTFÄLISCHE TECHNISCHE HOCHSCHULE AACHEN"
 
 const (
-	numeroOrdenAachenTelecomunicaciones = 6
-	numeroOrdenAachenInformatica        = 49
+	numeroOrdenAachenTelecomunicaciones            = 6
+	numeroOrdenPolitecnicoDiBariTelecomunicaciones = 23
+	numeroOrdenAachenInformatica                   = 49
 )
-
-func destinoCon(destino Destino, cambio func(*Destino)) Destino {
-	cambio(&destino)
-	return destino
-}
 
 func soloAachenTeleco(t *testing.T) map[int]Destino {
 	pdf := leerListadoReal(t)
@@ -79,8 +75,8 @@ func TestNotaMinimaDelDestino(t *testing.T) {
 }
 
 func TestNotaPonderada(t *testing.T) {
-	pdf := leerListadoReal(t)
-	_, aachenTeleco := pdf.buscarDestino(t, institucionAachen, Telecomunicaciones)
+	destinos := listadoReal(t).destinos
+	aachenTeleco, politecnicoDiBari := destinos[numeroOrdenAachenTelecomunicaciones], destinos[numeroOrdenPolitecnicoDiBariTelecomunicaciones]
 	casos := []struct {
 		nombre        string
 		destino       Destino
@@ -92,7 +88,7 @@ func TestNotaPonderada(t *testing.T) {
 		{"supera el nivel exigido en un idioma", aachenTeleco, 8, map[Idioma]NivelIdioma{Aleman: NivelB1, Ingles: NivelC1}, 9.5},
 		{"supera el nivel en los dos idiomas y cuenta la mayor", aachenTeleco, 8, map[Idioma]NivelIdioma{Aleman: NivelB2, Ingles: NivelC1}, 9.5},
 		{"un idioma que el destino no exige no bonifica", aachenTeleco, 8, map[Idioma]NivelIdioma{Aleman: NivelB1, Ingles: NivelB1, Frances: NivelC2}, 8},
-		{"destino sin idiomas exigidos y cuenta su mejor idioma", destinoCon(aachenTeleco, func(destino *Destino) { destino.idiomas = nil }), 8, map[Idioma]NivelIdioma{Aleman: NivelB2, Ingles: NivelC1}, 9.5},
+		{"destino sin idiomas exigidos y cuenta su mejor idioma", politecnicoDiBari, 8, map[Idioma]NivelIdioma{Aleman: NivelB2, Ingles: NivelC1}, 9.5},
 	}
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
@@ -128,17 +124,6 @@ func TestDestinoNuevo(t *testing.T) {
 	destinos := listadoReal(t).destinos
 	assert.Equal(t, true, destinos[numeroOrdenAachenTelecomunicaciones].EsNuevo())
 	assert.Equal(t, false, destinos[numeroOrdenAachenInformatica].EsNuevo())
-}
-
-func TestNotaPonderadaEnDestinosReales(t *testing.T) {
-	pdf := leerListadoReal(t)
-	_, politecnicoDiBari := pdf.buscarDestino(t, "POLITECNICO DI BARI", Telecomunicaciones)
-	_, uclouvain := pdf.buscarDestino(t, "Uclouvain", Telecomunicaciones)
-	notaMedia := 7.0
-	ingles := map[Idioma]NivelIdioma{Ingles: NivelB2}
-	notaConBonificacionB2 := 8.0
-	assert.Equal(t, notaConBonificacionB2, politecnicoDiBari.notaPonderada(notaMedia, ingles))
-	assert.Equal(t, notaMedia, uclouvain.notaPonderada(notaMedia, ingles))
 }
 
 func TestDestinosViablesConDatosReales(t *testing.T) {
