@@ -1,7 +1,6 @@
 package erasmus
 
 import (
-	"errors"
 	"maps"
 	"slices"
 )
@@ -14,21 +13,6 @@ type Destino struct {
 	plazas       int
 	cursos       map[Titulacion][]int
 	notaMinima   float64
-}
-
-func errorSi(incumple bool, err error) error {
-	if incumple {
-		return err
-	}
-	return nil
-}
-
-func errorDeCada[T any](valores []T, comprobar func(int, T) error) error {
-	errores := make([]error, len(valores))
-	for i, valor := range valores {
-		errores[i] = comprobar(i, valor)
-	}
-	return errors.Join(errores...)
 }
 
 func (d Destino) cumpleIdiomas(niveles map[string]NivelIdioma) bool {
