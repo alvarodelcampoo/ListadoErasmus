@@ -8,9 +8,13 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func leerAdjudicacionesReales(t *testing.T) Adjudicaciones {
+func rutasAdjudicacionesReales() []string {
 	rutas, _ := filepath.Glob("../../datos/adjudicacion*.txt")
-	adjudicaciones, err := LeerAdjudicaciones(rutas...)
+	return rutas
+}
+
+func leerAdjudicacionesReales(t *testing.T) Adjudicaciones {
+	adjudicaciones, err := LeerAdjudicaciones(rutasAdjudicacionesReales()...)
 	assert.Equal(t, nil, err)
 	return adjudicaciones
 }

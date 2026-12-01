@@ -2,19 +2,18 @@ package erasmus
 
 import (
 	"maps"
-	"os"
 	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 )
 
+const rutaListadoReal = "../../datos/destinos.txt"
+
 type destinosDelPdf map[int]Destino
 
 func leerListadoReal(t *testing.T) destinosDelPdf {
-	fichero, _ := os.Open("../../datos/destinos.txt")
-	defer fichero.Close()
-	destinos, err := LeerDestinos(fichero)
+	destinos, err := LeerDestinos(rutaListadoReal)
 	assert.Equal(t, nil, err)
 	return destinos
 }

@@ -1,7 +1,7 @@
 package erasmus
 
 import (
-	"io"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -25,8 +25,8 @@ var (
 	}
 )
 
-func LeerDestinos(texto io.Reader) (map[int]Destino, error) {
-	contenido, err := io.ReadAll(texto)
+func LeerDestinos(ruta string) (map[int]Destino, error) {
+	contenido, err := os.ReadFile(ruta)
 	destinos := map[int]Destino{}
 	for _, bloque := range strings.Split(string(contenido), "\n 015-")[1:] {
 		numeroOrden, destino := leerDestino(bloque)

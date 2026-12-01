@@ -1,13 +1,18 @@
 package erasmus
 
-import "maps"
+import (
+	"errors"
+	"maps"
+)
 
 type ListadoDestinos struct {
 	destinos map[int]Destino
 }
 
-func NewListadoDestinos(destinos map[int]Destino, adjudicaciones Adjudicaciones) ListadoDestinos {
-	return ListadoDestinos{destinos: repartirNotas(destinos, adjudicaciones.notasPorDestino())}
+func NewListadoDestinos(rutaListado string, rutasAdjudicaciones ...string) (ListadoDestinos, error) {
+	destinos, errDestinos := LeerDestinos(rutaListado)
+	adjudicaciones, errAdjudicaciones := LeerAdjudicaciones(rutasAdjudicaciones...)
+	return ListadoDestinos{destinos: repartirNotas(destinos, adjudicaciones.notasPorDestino())}, errors.Join(errDestinos, errAdjudicaciones)
 }
 
 func repartirNotas(destinos map[int]Destino, notas map[int][]float64) map[int]Destino {

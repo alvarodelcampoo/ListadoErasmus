@@ -21,15 +21,19 @@ func soloAachenTeleco(t *testing.T) map[int]Destino {
 	return map[int]Destino{numeroAachenTeleco: aachenTeleco}
 }
 
+func listadoReal(t *testing.T) ListadoDestinos {
+	listado, err := NewListadoDestinos(rutaListadoReal, rutasAdjudicacionesReales()...)
+	assert.Equal(t, nil, err)
+	return listado
+}
+
 func TestListadoGuardaLasNotasDeCadaDestino(t *testing.T) {
 	pdf := leerListadoReal(t)
-	numeroAachenTeleco, aachenTeleco := pdf.buscarDestino(t, institucionAachen, Telecomunicaciones)
-	numeroAachenInformatica, aachenInformatica := pdf.buscarDestino(t, institucionAachen, IngenieriaInformatica)
-	destinos := map[int]Destino{numeroAachenTeleco: aachenTeleco, numeroAachenInformatica: aachenInformatica}
-	adjudicaciones := Adjudicaciones{{"ESTUDIANTE 1": {numeroOrden: numeroAachenTeleco, notaTotal: 9.5}, "ESTUDIANTE 2": {numeroOrden: numeroAachenTeleco, notaTotal: 8}}}
-	listado := NewListadoDestinos(destinos, adjudicaciones)
-	assert.Equal(t, []float64{8, 9.5}, slices.Sorted(slices.Values(listado.destinos[numeroAachenTeleco].notasTotales)))
-	assert.Equal(t, true, listado.destinos[numeroAachenInformatica].EsNuevo())
+	listado := listadoReal(t)
+	aachenInformatica, _ := pdf.buscarDestino(t, institucionAachen, IngenieriaInformatica)
+	politecnicoDiBari, _ := pdf.buscarDestino(t, "POLITECNICO DI BARI", IngenieriaInformatica)
+	assert.Equal(t, []float64{8.13, 8.978, 9.019}, slices.Sorted(slices.Values(listado.destinos[aachenInformatica].notasTotales)))
+	assert.Equal(t, true, listado.destinos[politecnicoDiBari].EsNuevo())
 }
 
 type casoDestinosViables struct {
@@ -148,8 +152,7 @@ func TestNotaPonderadaEnDestinosReales(t *testing.T) {
 
 func TestDestinosViablesConDatosReales(t *testing.T) {
 	pdf := leerListadoReal(t)
-	adjudicaciones := leerAdjudicacionesReales(t)
-	listado := NewListadoDestinos(pdf, adjudicaciones)
+	listado := listadoReal(t)
 	estudiante, _ := NewEstudiante(5, map[Idioma]NivelIdioma{Portugues: NivelB2})
 	viables := listado.DestinosViables(estudiante)
 	politecnicoDiMilano, _ := pdf.buscarDestino(t, "POLITECNICO DI MILANO", Telecomunicaciones)
