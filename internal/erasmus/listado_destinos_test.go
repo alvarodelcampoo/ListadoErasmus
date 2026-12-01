@@ -10,6 +10,11 @@ import (
 
 const institucionAachen = "RHEINISCH-WESTFÄLISCHE TECHNISCHE HOCHSCHULE AACHEN"
 
+const (
+	numeroOrdenAachenTelecomunicaciones = 6
+	numeroOrdenAachenInformatica        = 49
+)
+
 func destinoCon(destino Destino, cambio func(*Destino)) Destino {
 	cambio(&destino)
 	return destino
@@ -97,9 +102,9 @@ func TestNotaPonderada(t *testing.T) {
 }
 
 func TestNotaDeCorte(t *testing.T) {
-	pdf := leerListadoReal(t)
-	_, aachenTeleco := pdf.buscarDestino(t, institucionAachen, Telecomunicaciones)
-	conAdjudicados := destinoCon(aachenTeleco, func(destino *Destino) { destino.notasTotales = []float64{9.5, 8} })
+	destinos := listadoReal(t).destinos
+	aachenInformatica, aachenTelecomunicaciones := destinos[numeroOrdenAachenInformatica], destinos[numeroOrdenAachenTelecomunicaciones]
+	notaDeCorteAachenInformatica := 8.13
 	casos := []struct {
 		nombre    string
 		destino   Destino
@@ -107,10 +112,10 @@ func TestNotaDeCorte(t *testing.T) {
 		niveles   map[Idioma]NivelIdioma
 		viable    bool
 	}{
-		{"nota ponderada igual a la nota de corte", conAdjudicados, 8, nivelesQueCumplen(), true},
-		{"nota ponderada por debajo de la nota de corte", conAdjudicados, 7.9, nivelesQueCumplen(), false},
-		{"solo llega a la nota de corte con la bonificación", conAdjudicados, 7, map[Idioma]NivelIdioma{Aleman: NivelB1, Ingles: NivelC1}, true},
-		{"destino nuevo sin adjudicados del año anterior", aachenTeleco, 7, nivelesQueCumplen(), true},
+		{"nota ponderada igual a la nota de corte", aachenInformatica, notaDeCorteAachenInformatica, nivelesQueCumplen(), true},
+		{"nota ponderada por debajo de la nota de corte", aachenInformatica, 8.12, nivelesQueCumplen(), false},
+		{"solo llega a la nota de corte con la bonificación", aachenInformatica, 7, map[Idioma]NivelIdioma{Aleman: NivelB1, Ingles: NivelC1}, true},
+		{"destino nuevo sin adjudicados del año anterior", aachenTelecomunicaciones, 7, nivelesQueCumplen(), true},
 	}
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
@@ -120,23 +125,9 @@ func TestNotaDeCorte(t *testing.T) {
 }
 
 func TestDestinoNuevo(t *testing.T) {
-	pdf := leerListadoReal(t)
-	numeroAachenTeleco, aachenTeleco := pdf.buscarDestino(t, institucionAachen, Telecomunicaciones)
-	casos := []struct {
-		nombre  string
-		destino Destino
-		nuevo   bool
-	}{
-		{"sin adjudicados del año anterior es nuevo", aachenTeleco, true},
-		{"con adjudicados del año anterior no es nuevo", destinoCon(aachenTeleco, func(destino *Destino) { destino.notasTotales = []float64{8} }), false},
-	}
-	estudiante, _ := NewEstudiante(8, nivelesQueCumplen())
-	for _, caso := range casos {
-		t.Run(caso.nombre, func(t *testing.T) {
-			viables := ListadoDestinos{destinos: map[int]Destino{numeroAachenTeleco: caso.destino}}.DestinosViables(estudiante)
-			assert.Equal(t, caso.nuevo, viables[numeroAachenTeleco].EsNuevo())
-		})
-	}
+	destinos := listadoReal(t).destinos
+	assert.Equal(t, true, destinos[numeroOrdenAachenTelecomunicaciones].EsNuevo())
+	assert.Equal(t, false, destinos[numeroOrdenAachenInformatica].EsNuevo())
 }
 
 func TestNotaPonderadaEnDestinosReales(t *testing.T) {
