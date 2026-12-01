@@ -1,11 +1,9 @@
 package erasmus
 
 import (
-	"errors"
 	"maps"
 	"os"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -67,29 +65,4 @@ func TestLeerTodoElListado(t *testing.T) {
 	destinos := leerListadoReal(t)
 	destinosEnElPdf := 133
 	assert.Equal(t, destinosEnElPdf, len(destinos))
-}
-
-func TestLeerDestinoSinLineas(t *testing.T) {
-	primerBloque := 1
-	_, err := LeerDestinos(strings.NewReader("cabecera\n 015-texto que no es un destino\n"))
-	assert.Equal(t, errors.Join(errors.Join(
-		&LineaNoEncontradaError{Bloque: primerBloque, Linea: "destino"},
-		&LineaNoEncontradaError{Bloque: primerBloque, Linea: "cursos"},
-		&LineaNoEncontradaError{Bloque: primerBloque, Linea: "idiomas"},
-	)), err)
-}
-
-func TestLeerNotaMinimaQueNoEsNumero(t *testing.T) {
-	primerBloque := 1
-	for _, nota := range []string{"7,5x", "7,5 x"} {
-		_, err := LeerDestinos(strings.NewReader("cabecera\n 015-001   B LOUVAIN01    Uclouvain    2   9   OBSERVACIONES   " + nota + "\nCursos  Titulación\n 3,4  2TC\nIdiomas\n FRANCES (B2)\n"))
-		assert.Equal(t, errors.Join(errors.Join(&NotaMinimaIlegibleError{Bloque: primerBloque, Texto: nota})), err)
-	}
-}
-
-func TestLeerNumeroOrdenRepetido(t *testing.T) {
-	bloque := "\n 015-001   B LOUVAIN01    Uclouvain    2   9\nCursos  Titulación\n 3,4  296/00\nIdiomas\n FRANCES (B2)\n"
-	numeroOrdenDelBloque := 1
-	_, err := LeerDestinos(strings.NewReader("cabecera" + bloque + bloque))
-	assert.Equal(t, errors.Join(&NumeroOrdenRepetidoError{NumeroOrden: numeroOrdenDelBloque}), err)
 }

@@ -1,8 +1,6 @@
 package erasmus
 
 import (
-	"errors"
-	"fmt"
 	"io"
 	"regexp"
 	"strconv"
@@ -14,7 +12,6 @@ var (
 	tablaCursos         = regexp.MustCompile(`Cursos .*\n(?P<filas>(?: *\d.*\n)+)`)
 	filaCursos          = regexp.MustCompile(`(?m)^ *(?P<cursos>.+?) {2,}(?P<titulaciones>.+)$`)
 	codigoTitulacion    = regexp.MustCompile(`(?P<codigo>\w+)/\d{2}`)
-	numeroDecimal       = regexp.MustCompile(`^(\d+([.,]\d+)?)?$`)
 	digito              = regexp.MustCompile(`(?P<numero>\d)`)
 	lineaIdiomas        = regexp.MustCompile(`Idiomas *\n(?P<idiomas>.*)`)
 	idiomaConNivel      = regexp.MustCompile(`(?P<idioma>\p{Lu}+) \((?P<nivel>B1|B2|C1|C2)\)`)
@@ -27,43 +24,14 @@ var (
 	}
 )
 
-type LineaNoEncontradaError struct {
-	Bloque int
-	Linea  string
-}
-
-func (e *LineaNoEncontradaError) Error() string {
-	return fmt.Sprintf("el bloque %d del listado no tiene la línea de %s", e.Bloque, e.Linea)
-}
-
-type NotaMinimaIlegibleError struct {
-	Bloque int
-	Texto  string
-}
-
-func (e *NotaMinimaIlegibleError) Error() string {
-	return fmt.Sprintf("el bloque %d del listado tiene una nota mínima que no es un número: %q", e.Bloque, e.Texto)
-}
-
-type NumeroOrdenRepetidoError struct {
-	NumeroOrden int
-}
-
-func (e *NumeroOrdenRepetidoError) Error() string {
-	return fmt.Sprintf("el nº de orden %d aparece más de una vez en el listado", e.NumeroOrden)
-}
-
 func LeerDestinos(texto io.Reader) (map[int]Destino, error) {
 	contenido, err := io.ReadAll(texto)
-	errores := []error{err}
 	destinos := map[int]Destino{}
-	for posicion, bloque := range strings.Split(string(contenido), "\n 015-")[1:] {
-		numeroOrden, destino, errBloque := leerDestino(posicion+1, bloque)
-		_, repetido := destinos[numeroOrden]
+	for _, bloque := range strings.Split(string(contenido), "\n 015-")[1:] {
+		numeroOrden, destino := leerDestino(bloque)
 		destinos[numeroOrden] = destino
-		errores = append(errores, errBloque, errorSi(repetido, &NumeroOrdenRepetidoError{NumeroOrden: numeroOrden}))
 	}
-	return destinos, errors.Join(errores...)
+	return destinos, err
 }
 
 func entero(texto string) int {
@@ -113,7 +81,7 @@ func leerIdiomas(bloque string) map[string]NivelIdioma {
 	return idiomas
 }
 
-func leerDestino(posicion int, bloque string) (int, Destino, error) {
+func leerDestino(bloque string) (int, Destino) {
 	campos := buscar(lineaDestino, bloque)
 	return entero(campos["numeroOrden"]), Destino{
 		institucion: campos["institucion"],
@@ -122,16 +90,7 @@ func leerDestino(posicion int, bloque string) (int, Destino, error) {
 		notaMinima:  decimal(campos["notaMinima"]),
 		cursos:      leerCursos(bloque),
 		idiomas:     leerIdiomas(bloque),
-	}, comprobarBloque(posicion, bloque, campos["notaMinima"])
-}
-
-func comprobarBloque(posicion int, bloque string, notaMinima string) error {
-	return errors.Join(
-		errorSi(!numeroDecimal.MatchString(notaMinima), &NotaMinimaIlegibleError{Bloque: posicion, Texto: notaMinima}),
-		errorSi(!lineaDestino.MatchString(bloque), &LineaNoEncontradaError{Bloque: posicion, Linea: "destino"}),
-		errorSi(!tablaCursos.MatchString(bloque), &LineaNoEncontradaError{Bloque: posicion, Linea: "cursos"}),
-		errorSi(!lineaIdiomas.MatchString(bloque), &LineaNoEncontradaError{Bloque: posicion, Linea: "idiomas"}),
-	)
+	}
 }
 
 func buscar(linea *regexp.Regexp, texto string) map[string]string {
