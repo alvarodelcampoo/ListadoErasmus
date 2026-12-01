@@ -72,8 +72,7 @@ Cada opción se ha probado lanzando los tests del proyecto con los fuentes sin p
 
 - **[go test](https://pkg.go.dev/cmd/go#hdr-Test_packages):** la orden que trae Go. Con `go test ./...` busca los tests de todos los paquetes, los compila y los ejecuta. Lo que compila lo guarda en la caché de Go, fuera del repositorio. Con los fuentes sin permiso de escritura funciona y termina solo. Tarda 342 ms.
 - **[ginkgo](https://github.com/onsi/ginkgo):** la orden de Ginkgo, que también lanza los tests escritos con `testing`. Sin opciones falla con los fuentes sin permiso de escritura, porque deja el binario de los tests en el directorio del paquete, pero con `-o` se le puede decir que lo deje en otro sitio. Termina solo. Tarda 465 ms.
-- **[goconvey](https://github.com/smartystreets/goconvey):** la orden de GoConvey, que lanza los tests y muestra los resultados en el navegador. Arranca un servidor web y se queda esperando, así que no termina solo.
 
 ### Decisión
 
-Usamos `go test ./...`, lanzado con `make test`. goconvey queda fuera porque no termina solo y no se puede lanzar desde `make test`. Entre go test y ginkgo decide el segundo criterio: go test tarda 342 ms frente a los 465 ms de ginkgo.
+Usamos `go test ./...`, lanzado con `make test`. Los dos cumplen el primer cirterio, así que decide el segundo: go test tarda 342 ms frente a los 465 ms de ginkgo.
