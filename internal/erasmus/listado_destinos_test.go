@@ -37,7 +37,6 @@ type casoDestinosViables struct {
 	notaMedia        float64
 	niveles          map[string]NivelIdioma
 	viablesEsperados map[int]Destino
-	errorEsperado    error
 }
 
 func nivelesQueCumplen() map[string]NivelIdioma {
@@ -48,36 +47,25 @@ func probarDestinosViables(t *testing.T, destinos map[int]Destino, casos []casoD
 	listado := ListadoDestinos{destinos: destinos}
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
-			viables, err := listado.DestinosViables(Estudiante{NotaMedia: caso.notaMedia, Niveles: caso.niveles})
-			assert.Equal(t, caso.viablesEsperados, viables)
-			assert.Equal(t, caso.errorEsperado, err)
+			estudiante, _ := NewEstudiante(caso.notaMedia, caso.niveles)
+			assert.Equal(t, caso.viablesEsperados, listado.DestinosViables(estudiante))
 		})
 	}
-}
-
-func TestNotaMediaDelEstudiante(t *testing.T) {
-	soloAachen := soloAachenTeleco(t)
-	probarDestinosViables(t, soloAachen, []casoDestinosViables{
-		{"nota media válida", 8, nivelesQueCumplen(), soloAachen, nil},
-		{"nota media máxima", 10, nivelesQueCumplen(), soloAachen, nil},
-		{"nota media negativa", -1, nivelesQueCumplen(), nil, &NotaMediaFueraDeRangoError{Nota: -1}},
-		{"nota media por encima de 10", 10.5, nivelesQueCumplen(), nil, &NotaMediaFueraDeRangoError{Nota: 10.5}},
-	})
 }
 
 func TestRequisitoDeIdiomas(t *testing.T) {
 	soloAachen := soloAachenTeleco(t)
 	probarDestinosViables(t, soloAachen, []casoDestinosViables{
-		{"nivel superior al exigido", 8, map[string]NivelIdioma{"ALEMAN": NivelC1, "INGLES": NivelB2}, soloAachen, nil},
-		{"le falta uno de los idiomas exigidos", 8, map[string]NivelIdioma{"ALEMAN": NivelB1}, map[int]Destino{}, nil},
+		{"nivel superior al exigido", 8, map[string]NivelIdioma{"ALEMAN": NivelC1, "INGLES": NivelB2}, soloAachen},
+		{"le falta uno de los idiomas exigidos", 8, map[string]NivelIdioma{"ALEMAN": NivelB1}, map[int]Destino{}},
 	})
 }
 
 func TestNotaMinimaDelDestino(t *testing.T) {
 	soloAachen := soloAachenTeleco(t)
 	probarDestinosViables(t, soloAachen, []casoDestinosViables{
-		{"nota media igual a la nota mínima", 7, nivelesQueCumplen(), soloAachen, nil},
-		{"nota media por debajo de la nota mínima", 6.9, nivelesQueCumplen(), map[int]Destino{}, nil},
+		{"nota media igual a la nota mínima", 7, nivelesQueCumplen(), soloAachen},
+		{"nota media por debajo de la nota mínima", 6.9, nivelesQueCumplen(), map[int]Destino{}},
 	})
 }
 
@@ -138,9 +126,10 @@ func TestDestinoNuevo(t *testing.T) {
 		{"sin adjudicados del año anterior es nuevo", aachenTeleco, true},
 		{"con adjudicados del año anterior no es nuevo", destinoCon(aachenTeleco, func(destino *Destino) { destino.notasTotales = []float64{8} }), false},
 	}
+	estudiante, _ := NewEstudiante(8, nivelesQueCumplen())
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
-			viables, _ := ListadoDestinos{destinos: map[int]Destino{numeroAachenTeleco: caso.destino}}.DestinosViables(Estudiante{NotaMedia: 8, Niveles: nivelesQueCumplen()})
+			viables := ListadoDestinos{destinos: map[int]Destino{numeroAachenTeleco: caso.destino}}.DestinosViables(estudiante)
 			assert.Equal(t, caso.nuevo, viables[numeroAachenTeleco].EsNuevo())
 		})
 	}
@@ -161,9 +150,8 @@ func TestDestinosViablesConDatosReales(t *testing.T) {
 	pdf := leerListadoReal(t)
 	adjudicaciones := leerAdjudicacionesReales(t)
 	listado := NewListadoDestinos(pdf, adjudicaciones)
-	estudiante := Estudiante{NotaMedia: 5, Niveles: map[string]NivelIdioma{"PORTUGUES": NivelB2}}
-	viables, err := listado.DestinosViables(estudiante)
-	assert.Equal(t, nil, err)
+	estudiante, _ := NewEstudiante(5, map[string]NivelIdioma{"PORTUGUES": NivelB2})
+	viables := listado.DestinosViables(estudiante)
 	politecnicoDiMilano, _ := pdf.buscarDestino(t, "POLITECNICO DI MILANO", Telecomunicaciones)
 	politecnicoDiBari, _ := pdf.buscarDestino(t, "POLITECNICO DI BARI", IngenieriaInformatica)
 	yildiz, _ := pdf.buscarDestino(t, "YILDIZ TECHNICAL UNIVERSITY", IngenieriaInformatica)

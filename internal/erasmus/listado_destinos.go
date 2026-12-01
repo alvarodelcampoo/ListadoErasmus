@@ -19,11 +19,8 @@ func repartirNotas(destinos map[int]Destino, notas map[int][]float64) map[int]De
 	return destinosConNotas
 }
 
-func (listado ListadoDestinos) DestinosViables(estudiante Estudiante) (map[int]Destino, error) {
-	if !notaEnRango(estudiante.NotaMedia, notaExpedienteMaxima) {
-		return nil, &NotaMediaFueraDeRangoError{Nota: estudiante.NotaMedia}
-	}
+func (listado ListadoDestinos) DestinosViables(estudiante Estudiante) map[int]Destino {
 	viables := maps.Clone(listado.destinos)
-	maps.DeleteFunc(viables, func(_ int, destino Destino) bool { return !destino.esViable(estudiante.NotaMedia, estudiante.Niveles) })
-	return viables, nil
+	maps.DeleteFunc(viables, func(_ int, destino Destino) bool { return !destino.esViable(estudiante.notaMedia, estudiante.niveles) })
+	return viables
 }
