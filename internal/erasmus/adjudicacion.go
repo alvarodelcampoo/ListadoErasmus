@@ -16,7 +16,7 @@ type Adjudicaciones []map[string]PlazaAdjudicada
 
 var filaAdjudicacion = regexp.MustCompile(`(?m)^(?P<estudiante>\S.*?) +\d+\.\d{3} +\d\.\d{3} +(?P<notaTotal>\d+\.\d{3}) .*?015-(?P<numeroOrden>\d{3})`)
 
-func LeerAdjudicaciones(rutas ...string) (Adjudicaciones, error) {
+func leerAdjudicaciones(rutas ...string) (Adjudicaciones, error) {
 	adjudicaciones := make(Adjudicaciones, len(rutas))
 	errores := make([]error, len(rutas))
 	for i, ruta := range rutas {

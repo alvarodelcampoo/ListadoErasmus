@@ -14,7 +14,7 @@ func rutasAdjudicacionesReales() []string {
 }
 
 func leerAdjudicacionesReales(t *testing.T) Adjudicaciones {
-	adjudicaciones, err := LeerAdjudicaciones(rutasAdjudicacionesReales()...)
+	adjudicaciones, err := leerAdjudicaciones(rutasAdjudicacionesReales()...)
 	assert.Equal(t, nil, err)
 	return adjudicaciones
 }

@@ -11,7 +11,7 @@ type ListadoDestinos struct {
 
 func NewListadoDestinos(rutaListado string, rutasAdjudicaciones ...string) (ListadoDestinos, error) {
 	destinos, errDestinos := leerDestinos(rutaListado)
-	adjudicaciones, errAdjudicaciones := LeerAdjudicaciones(rutasAdjudicaciones...)
+	adjudicaciones, errAdjudicaciones := leerAdjudicaciones(rutasAdjudicaciones...)
 	return ListadoDestinos{destinos: repartirNotas(destinos, adjudicaciones.notasPorDestino())}, errors.Join(errDestinos, errAdjudicaciones)
 }
 
