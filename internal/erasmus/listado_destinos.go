@@ -44,8 +44,8 @@ func repartirNotas(destinos map[int]Destino, notas map[int][]float64) map[int]De
 
 func erroresDeDestinos(destinos map[int]Destino) []error {
 	errores := []error{}
-	for numeroOrden, destino := range destinos {
-		errores = append(errores, errorSi(numeroOrden <= 0, &NumeroOrdenNoPositivoError{NumeroOrden: numeroOrden}), destino.comprobar())
+	for numeroOrden := range destinos {
+		errores = append(errores, errorSi(numeroOrden <= 0, &NumeroOrdenNoPositivoError{NumeroOrden: numeroOrden}))
 	}
 	return errores
 }

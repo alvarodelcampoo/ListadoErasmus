@@ -25,8 +25,7 @@ func soloAachenTeleco(t *testing.T) map[int]Destino {
 func TestNewListadoDestinos(t *testing.T) {
 	pdf := leerListadoReal(t)
 	numeroAachenTeleco, aachenTeleco := pdf.buscarDestino(t, institucionAachen, Telecomunicaciones)
-	numeroAachenInformatica, aachenInformatica := pdf.buscarDestino(t, institucionAachen, IngenieriaInformatica)
-	sinPlazas := destinoCon(aachenTeleco, func(destino *Destino) { destino.plazas = 0 })
+	numeroAachenInformatica, _ := pdf.buscarDestino(t, institucionAachen, IngenieriaInformatica)
 	casos := []struct {
 		nombre         string
 		destinos       map[int]Destino
@@ -36,15 +35,8 @@ func TestNewListadoDestinos(t *testing.T) {
 		{"destino real con su nº de orden", map[int]Destino{numeroAachenTeleco: aachenTeleco}, nil, nil},
 		{"nº de orden mínimo permitido", map[int]Destino{1: aachenTeleco}, nil, nil},
 		{"nº de orden no positivo", map[int]Destino{0: aachenTeleco}, nil, errors.Join(&NumeroOrdenNoPositivoError{NumeroOrden: 0})},
-		{"destino con datos imposibles", map[int]Destino{numeroAachenTeleco: sinPlazas}, nil, errors.Join(errors.Join(&PlazasNoPositivasError{Plazas: 0}))},
-		{"un destino imposible junto a otro válido", map[int]Destino{numeroAachenTeleco: sinPlazas, numeroAachenInformatica: aachenInformatica}, nil, errors.Join(errors.Join(&PlazasNoPositivasError{Plazas: 0}))},
 		{"notas de un destino del listado", map[int]Destino{numeroAachenTeleco: aachenTeleco}, Adjudicaciones{{"ESTUDIANTE 1": {numeroOrden: numeroAachenTeleco, notaTotal: 9.5}, "ESTUDIANTE 2": {numeroOrden: numeroAachenTeleco, notaTotal: 8}}}, nil},
 		{"notas de un destino que no está en el listado", map[int]Destino{numeroAachenTeleco: aachenTeleco}, Adjudicaciones{{"ESTUDIANTE 1": {numeroOrden: numeroAachenInformatica, notaTotal: 8}}}, errors.Join(&NotasSinDestinoError{NumeroOrden: numeroAachenInformatica})},
-		{"nota imposible de un destino", map[int]Destino{numeroAachenTeleco: aachenTeleco}, Adjudicaciones{{"ESTUDIANTE 1": {numeroOrden: numeroAachenTeleco, notaTotal: 15}}}, errors.Join(errors.Join(errors.Join(&NotaConBonificacionFueraDeRangoError{Nota: 15, Posicion: 1})))},
-		{"destino sin institución", map[int]Destino{numeroAachenTeleco: destinoCon(aachenTeleco, func(destino *Destino) { destino.institucion = " " })}, nil, errors.Join(errors.Join(ErrDestinoSinInstitucion))},
-		{"duración no positiva", map[int]Destino{numeroAachenTeleco: destinoCon(aachenTeleco, func(destino *Destino) { destino.duracion = 0 })}, nil, errors.Join(errors.Join(&DuracionNoPositivaError{Duracion: 0}))},
-		{"curso no positivo", map[int]Destino{numeroAachenTeleco: destinoCon(aachenTeleco, func(destino *Destino) { destino.cursos = map[Titulacion][]int{Telecomunicaciones: {0}} })}, nil, errors.Join(errors.Join(errors.Join(&CursoNoPositivoError{Curso: 0})))},
-		{"nota mínima imposible", map[int]Destino{numeroAachenTeleco: destinoCon(aachenTeleco, func(destino *Destino) { destino.notaMinima = 11 })}, nil, errors.Join(errors.Join(&NotaMinimaFueraDeRangoError{Nota: 11}))},
 	}
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
