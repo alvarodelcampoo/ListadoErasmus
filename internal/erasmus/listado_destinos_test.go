@@ -35,12 +35,12 @@ func TestListadoGuardaLasNotasDeCadaDestino(t *testing.T) {
 type casoDestinosViables struct {
 	nombre           string
 	notaMedia        float64
-	niveles          map[string]NivelIdioma
+	niveles          map[Idioma]NivelIdioma
 	viablesEsperados map[int]Destino
 }
 
-func nivelesQueCumplen() map[string]NivelIdioma {
-	return map[string]NivelIdioma{"ALEMAN": NivelB1, "INGLES": NivelB1}
+func nivelesQueCumplen() map[Idioma]NivelIdioma {
+	return map[Idioma]NivelIdioma{Aleman: NivelB1, Ingles: NivelB1}
 }
 
 func probarDestinosViables(t *testing.T, destinos map[int]Destino, casos []casoDestinosViables) {
@@ -56,8 +56,8 @@ func probarDestinosViables(t *testing.T, destinos map[int]Destino, casos []casoD
 func TestRequisitoDeIdiomas(t *testing.T) {
 	soloAachen := soloAachenTeleco(t)
 	probarDestinosViables(t, soloAachen, []casoDestinosViables{
-		{"nivel superior al exigido", 8, map[string]NivelIdioma{"ALEMAN": NivelC1, "INGLES": NivelB2}, soloAachen},
-		{"le falta uno de los idiomas exigidos", 8, map[string]NivelIdioma{"ALEMAN": NivelB1}, map[int]Destino{}},
+		{"nivel superior al exigido", 8, map[Idioma]NivelIdioma{Aleman: NivelC1, Ingles: NivelB2}, soloAachen},
+		{"le falta uno de los idiomas exigidos", 8, map[Idioma]NivelIdioma{Aleman: NivelB1}, map[int]Destino{}},
 	})
 }
 
@@ -76,14 +76,14 @@ func TestNotaPonderada(t *testing.T) {
 		nombre        string
 		destino       Destino
 		notaMedia     float64
-		niveles       map[string]NivelIdioma
+		niveles       map[Idioma]NivelIdioma
 		notaPonderada float64
 	}{
 		{"mismo nivel que el exigido", aachenTeleco, 7, nivelesQueCumplen(), 7},
-		{"supera el nivel exigido en un idioma", aachenTeleco, 8, map[string]NivelIdioma{"ALEMAN": NivelB1, "INGLES": NivelC1}, 9.5},
-		{"supera el nivel en los dos idiomas y cuenta la mayor", aachenTeleco, 8, map[string]NivelIdioma{"ALEMAN": NivelB2, "INGLES": NivelC1}, 9.5},
-		{"un idioma que el destino no exige no bonifica", aachenTeleco, 8, map[string]NivelIdioma{"ALEMAN": NivelB1, "INGLES": NivelB1, "FRANCES": NivelC2}, 8},
-		{"destino sin idiomas exigidos y cuenta su mejor idioma", destinoCon(aachenTeleco, func(destino *Destino) { destino.idiomas = nil }), 8, map[string]NivelIdioma{"ALEMAN": NivelB2, "INGLES": NivelC1}, 9.5},
+		{"supera el nivel exigido en un idioma", aachenTeleco, 8, map[Idioma]NivelIdioma{Aleman: NivelB1, Ingles: NivelC1}, 9.5},
+		{"supera el nivel en los dos idiomas y cuenta la mayor", aachenTeleco, 8, map[Idioma]NivelIdioma{Aleman: NivelB2, Ingles: NivelC1}, 9.5},
+		{"un idioma que el destino no exige no bonifica", aachenTeleco, 8, map[Idioma]NivelIdioma{Aleman: NivelB1, Ingles: NivelB1, Frances: NivelC2}, 8},
+		{"destino sin idiomas exigidos y cuenta su mejor idioma", destinoCon(aachenTeleco, func(destino *Destino) { destino.idiomas = nil }), 8, map[Idioma]NivelIdioma{Aleman: NivelB2, Ingles: NivelC1}, 9.5},
 	}
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
@@ -100,12 +100,12 @@ func TestNotaDeCorte(t *testing.T) {
 		nombre    string
 		destino   Destino
 		notaMedia float64
-		niveles   map[string]NivelIdioma
+		niveles   map[Idioma]NivelIdioma
 		viable    bool
 	}{
 		{"nota ponderada igual a la nota de corte", conAdjudicados, 8, nivelesQueCumplen(), true},
 		{"nota ponderada por debajo de la nota de corte", conAdjudicados, 7.9, nivelesQueCumplen(), false},
-		{"solo llega a la nota de corte con la bonificación", conAdjudicados, 7, map[string]NivelIdioma{"ALEMAN": NivelB1, "INGLES": NivelC1}, true},
+		{"solo llega a la nota de corte con la bonificación", conAdjudicados, 7, map[Idioma]NivelIdioma{Aleman: NivelB1, Ingles: NivelC1}, true},
 		{"destino nuevo sin adjudicados del año anterior", aachenTeleco, 7, nivelesQueCumplen(), true},
 	}
 	for _, caso := range casos {
@@ -140,7 +140,7 @@ func TestNotaPonderadaEnDestinosReales(t *testing.T) {
 	_, politecnicoDiBari := pdf.buscarDestino(t, "POLITECNICO DI BARI", Telecomunicaciones)
 	_, uclouvain := pdf.buscarDestino(t, "Uclouvain", Telecomunicaciones)
 	notaMedia := 7.0
-	ingles := map[string]NivelIdioma{"INGLES": NivelB2}
+	ingles := map[Idioma]NivelIdioma{Ingles: NivelB2}
 	notaConBonificacionB2 := 8.0
 	assert.Equal(t, notaConBonificacionB2, politecnicoDiBari.notaPonderada(notaMedia, ingles))
 	assert.Equal(t, notaMedia, uclouvain.notaPonderada(notaMedia, ingles))
@@ -150,7 +150,7 @@ func TestDestinosViablesConDatosReales(t *testing.T) {
 	pdf := leerListadoReal(t)
 	adjudicaciones := leerAdjudicacionesReales(t)
 	listado := NewListadoDestinos(pdf, adjudicaciones)
-	estudiante, _ := NewEstudiante(5, map[string]NivelIdioma{"PORTUGUES": NivelB2})
+	estudiante, _ := NewEstudiante(5, map[Idioma]NivelIdioma{Portugues: NivelB2})
 	viables := listado.DestinosViables(estudiante)
 	politecnicoDiMilano, _ := pdf.buscarDestino(t, "POLITECNICO DI MILANO", Telecomunicaciones)
 	politecnicoDiBari, _ := pdf.buscarDestino(t, "POLITECNICO DI BARI", IngenieriaInformatica)

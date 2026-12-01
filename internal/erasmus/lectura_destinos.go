@@ -16,6 +16,7 @@ var (
 	lineaIdiomas        = regexp.MustCompile(`Idiomas *\n(?P<idiomas>.*)`)
 	idiomaConNivel      = regexp.MustCompile(`(?P<idioma>\p{Lu}+) \((?P<nivel>B1|B2|C1|C2)\)`)
 	nivelPorNombre      = map[string]NivelIdioma{"B1": NivelB1, "B2": NivelB2, "C1": NivelC1, "C2": NivelC2}
+	idiomaPorNombre     = map[string]Idioma{"ALEMAN": Aleman, "FRANCES": Frances, "GRIEGO": Griego, "INGLES": Ingles, "ITALIANO": Italiano, "PORTUGUES": Portugues}
 	titulacionPorCodigo = map[string]Titulacion{
 		"296": IngenieriaInformatica,
 		"216": InformaticaYADE,
@@ -73,10 +74,10 @@ func leerNumeros(texto string) []int {
 	return numeros
 }
 
-func leerIdiomas(bloque string) map[string]NivelIdioma {
-	idiomas := map[string]NivelIdioma{}
+func leerIdiomas(bloque string) map[Idioma]NivelIdioma {
+	idiomas := map[Idioma]NivelIdioma{}
 	for _, idioma := range buscarTodas(idiomaConNivel, buscar(lineaIdiomas, bloque)["idiomas"]) {
-		idiomas[idioma["idioma"]] = nivelPorNombre[idioma["nivel"]]
+		idiomas[idiomaPorNombre[idioma["idioma"]]] = nivelPorNombre[idioma["nivel"]]
 	}
 	return idiomas
 }

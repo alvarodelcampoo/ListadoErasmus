@@ -40,14 +40,14 @@ func TestLeerDestinos(t *testing.T) {
 		duracion:    9,
 		cursos:      map[Titulacion][]int{Telecomunicaciones: {3, 4}},
 		notaMinima:  7,
-		idiomas:     map[string]NivelIdioma{"FRANCES": NivelB1},
+		idiomas:     map[Idioma]NivelIdioma{Frances: NivelB1},
 	}, hesSo)
 	assert.Equal(t, Destino{
 		institucion: "UNIVERSIDADE DO PORTO",
 		plazas:      2,
 		duracion:    9,
 		cursos:      map[Titulacion][]int{InformaticaYADE: {3, 4}, IngenieriaInformatica: {3, 4}, InformaticaYMatematicas: {3, 4}},
-		idiomas:     map[string]NivelIdioma{"INGLES": NivelB1, "PORTUGUES": NivelB1},
+		idiomas:     map[Idioma]NivelIdioma{Ingles: NivelB1, Portugues: NivelB1},
 	}, oporto)
 }
 
