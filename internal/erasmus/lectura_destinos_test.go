@@ -66,9 +66,7 @@ func TestLeerCursosDeCadaTitulacion(t *testing.T) {
 func TestLeerTodoElListado(t *testing.T) {
 	destinos := leerListadoReal(t)
 	destinosEnElPdf := 133
-	_, err := NewListadoDestinos(destinos, nil)
 	assert.Equal(t, destinosEnElPdf, len(destinos))
-	assert.Equal(t, nil, err)
 }
 
 func TestLeerDestinoSinLineas(t *testing.T) {

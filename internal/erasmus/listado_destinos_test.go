@@ -1,7 +1,6 @@
 package erasmus
 
 import (
-	"errors"
 	"maps"
 	"slices"
 	"testing"
@@ -22,37 +21,13 @@ func soloAachenTeleco(t *testing.T) map[int]Destino {
 	return map[int]Destino{numeroAachenTeleco: aachenTeleco}
 }
 
-func TestNewListadoDestinos(t *testing.T) {
-	pdf := leerListadoReal(t)
-	numeroAachenTeleco, aachenTeleco := pdf.buscarDestino(t, institucionAachen, Telecomunicaciones)
-	numeroAachenInformatica, _ := pdf.buscarDestino(t, institucionAachen, IngenieriaInformatica)
-	casos := []struct {
-		nombre         string
-		destinos       map[int]Destino
-		adjudicaciones Adjudicaciones
-		errorEsperado  error
-	}{
-		{"destino real con su nº de orden", map[int]Destino{numeroAachenTeleco: aachenTeleco}, nil, nil},
-		{"nº de orden mínimo permitido", map[int]Destino{1: aachenTeleco}, nil, nil},
-		{"nº de orden no positivo", map[int]Destino{0: aachenTeleco}, nil, errors.Join(&NumeroOrdenNoPositivoError{NumeroOrden: 0})},
-		{"notas de un destino del listado", map[int]Destino{numeroAachenTeleco: aachenTeleco}, Adjudicaciones{{"ESTUDIANTE 1": {numeroOrden: numeroAachenTeleco, notaTotal: 9.5}, "ESTUDIANTE 2": {numeroOrden: numeroAachenTeleco, notaTotal: 8}}}, nil},
-		{"notas de un destino que no está en el listado", map[int]Destino{numeroAachenTeleco: aachenTeleco}, Adjudicaciones{{"ESTUDIANTE 1": {numeroOrden: numeroAachenInformatica, notaTotal: 8}}}, errors.Join(&NotasSinDestinoError{NumeroOrden: numeroAachenInformatica})},
-	}
-	for _, caso := range casos {
-		t.Run(caso.nombre, func(t *testing.T) {
-			_, err := NewListadoDestinos(caso.destinos, caso.adjudicaciones)
-			assert.Equal(t, caso.errorEsperado, err)
-		})
-	}
-}
-
 func TestListadoGuardaLasNotasDeCadaDestino(t *testing.T) {
 	pdf := leerListadoReal(t)
 	numeroAachenTeleco, aachenTeleco := pdf.buscarDestino(t, institucionAachen, Telecomunicaciones)
 	numeroAachenInformatica, aachenInformatica := pdf.buscarDestino(t, institucionAachen, IngenieriaInformatica)
 	destinos := map[int]Destino{numeroAachenTeleco: aachenTeleco, numeroAachenInformatica: aachenInformatica}
 	adjudicaciones := Adjudicaciones{{"ESTUDIANTE 1": {numeroOrden: numeroAachenTeleco, notaTotal: 9.5}, "ESTUDIANTE 2": {numeroOrden: numeroAachenTeleco, notaTotal: 8}}}
-	listado, _ := NewListadoDestinos(destinos, adjudicaciones)
+	listado := NewListadoDestinos(destinos, adjudicaciones)
 	assert.Equal(t, []float64{8, 9.5}, slices.Sorted(slices.Values(listado.destinos[numeroAachenTeleco].notasTotales)))
 	assert.Equal(t, true, listado.destinos[numeroAachenInformatica].EsNuevo())
 }
@@ -185,8 +160,7 @@ func TestNotaPonderadaEnDestinosReales(t *testing.T) {
 func TestDestinosViablesConDatosReales(t *testing.T) {
 	pdf := leerListadoReal(t)
 	adjudicaciones := leerAdjudicacionesReales(t)
-	listado, err := NewListadoDestinos(pdf, adjudicaciones)
-	assert.Equal(t, nil, err)
+	listado := NewListadoDestinos(pdf, adjudicaciones)
 	estudiante := Estudiante{NotaMedia: 5, Niveles: map[string]NivelIdioma{"PORTUGUES": NivelB2}}
 	viables, err := listado.DestinosViables(estudiante)
 	assert.Equal(t, nil, err)
