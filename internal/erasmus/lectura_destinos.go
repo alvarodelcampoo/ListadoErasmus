@@ -25,7 +25,7 @@ var (
 	}
 )
 
-func LeerDestinos(ruta string) (map[int]Destino, error) {
+func leerDestinos(ruta string) (map[int]Destino, error) {
 	contenido, err := os.ReadFile(ruta)
 	destinos := map[int]Destino{}
 	for _, bloque := range strings.Split(string(contenido), "\n 015-")[1:] {

@@ -13,7 +13,7 @@ const rutaListadoReal = "../../datos/destinos.txt"
 type destinosDelPdf map[int]Destino
 
 func leerListadoReal(t *testing.T) destinosDelPdf {
-	destinos, err := LeerDestinos(rutaListadoReal)
+	destinos, err := leerDestinos(rutaListadoReal)
 	assert.Equal(t, nil, err)
 	return destinos
 }
