@@ -48,7 +48,8 @@ func probarDestinosViables(t *testing.T, numeroOrden int, casos []casoDestinoVia
 	listado := listadoReal(t)
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
-			estudiante, _ := NewEstudiante(caso.notaMedia, caso.niveles)
+			estudiante, err := NewEstudiante(caso.notaMedia, caso.niveles)
+			assert.Equal(t, nil, err)
 			_, viable := listado.DestinosViables(estudiante)[numeroOrden]
 			assert.Equal(t, caso.viable, viable)
 		})
@@ -122,7 +123,8 @@ func TestDestinoNuevo(t *testing.T) {
 }
 
 func TestDestinosViablesConDatosReales(t *testing.T) {
-	estudiante, _ := NewEstudiante(5, map[Idioma]NivelIdioma{Portugues: NivelB2})
+	estudiante, err := NewEstudiante(5, map[Idioma]NivelIdioma{Portugues: NivelB2})
+	assert.Equal(t, nil, err)
 	viables := listadoReal(t).DestinosViables(estudiante)
 	esperados := []int{numeroOrdenPolitecnicoDiMilanoTelecomunicaciones, numeroOrdenPolitecnicoDiBariInformatica, numeroOrdenYildizInformatica, numeroOrdenAnkaraInformatica}
 	assert.Equal(t, esperados, slices.Sorted(maps.Keys(viables)))
