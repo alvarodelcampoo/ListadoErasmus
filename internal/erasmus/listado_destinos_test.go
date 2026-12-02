@@ -11,16 +11,14 @@ import (
 const institucionAachen = "RHEINISCH-WESTFÄLISCHE TECHNISCHE HOCHSCHULE AACHEN"
 
 const (
-	numeroOrdenAachenTelecomunicaciones            = 6
-	numeroOrdenPolitecnicoDiBariTelecomunicaciones = 23
-	numeroOrdenAachenInformatica                   = 49
+	numeroOrdenAachenTelecomunicaciones              = 6
+	numeroOrdenPolitecnicoDiBariTelecomunicaciones   = 23
+	numeroOrdenPolitecnicoDiMilanoTelecomunicaciones = 27
+	numeroOrdenAachenInformatica                     = 49
+	numeroOrdenPolitecnicoDiBariInformatica          = 82
+	numeroOrdenYildizInformatica                     = 120
+	numeroOrdenAnkaraInformatica                     = 151
 )
-
-func soloAachenTeleco(t *testing.T) map[int]Destino {
-	pdf := leerListadoReal(t)
-	numeroAachenTeleco, aachenTeleco := pdf.buscarDestino(t, institucionAachen, Telecomunicaciones)
-	return map[int]Destino{numeroAachenTeleco: aachenTeleco}
-}
 
 func listadoReal(t *testing.T) ListadoDestinos {
 	listado, err := NewListadoDestinos(rutaListadoReal, rutasAdjudicacionesReales()...)
@@ -37,40 +35,39 @@ func TestListadoGuardaLasNotasDeCadaDestino(t *testing.T) {
 	assert.Equal(t, true, listado.destinos[politecnicoDiBari].EsNuevo())
 }
 
-type casoDestinosViables struct {
-	nombre           string
-	notaMedia        float64
-	niveles          map[Idioma]NivelIdioma
-	viablesEsperados map[int]Destino
+type casoDestinoViable struct {
+	nombre    string
+	notaMedia float64
+	niveles   map[Idioma]NivelIdioma
+	viable    bool
 }
 
 func nivelesQueCumplen() map[Idioma]NivelIdioma {
 	return map[Idioma]NivelIdioma{Aleman: NivelB1, Ingles: NivelB1}
 }
 
-func probarDestinosViables(t *testing.T, destinos map[int]Destino, casos []casoDestinosViables) {
-	listado := ListadoDestinos{destinos: destinos}
+func probarDestinosViables(t *testing.T, numeroOrden int, casos []casoDestinoViable) {
+	listado := listadoReal(t)
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
 			estudiante, _ := NewEstudiante(caso.notaMedia, caso.niveles)
-			assert.Equal(t, caso.viablesEsperados, listado.DestinosViables(estudiante))
+			_, viable := listado.DestinosViables(estudiante)[numeroOrden]
+			assert.Equal(t, caso.viable, viable)
 		})
 	}
 }
 
 func TestRequisitoDeIdiomas(t *testing.T) {
-	soloAachen := soloAachenTeleco(t)
-	probarDestinosViables(t, soloAachen, []casoDestinosViables{
-		{"nivel superior al exigido", 8, map[Idioma]NivelIdioma{Aleman: NivelC1, Ingles: NivelB2}, soloAachen},
-		{"le falta uno de los idiomas exigidos", 8, map[Idioma]NivelIdioma{Aleman: NivelB1}, map[int]Destino{}},
+	probarDestinosViables(t, numeroOrdenAachenTelecomunicaciones, []casoDestinoViable{
+		{"nivel superior al exigido", 8, map[Idioma]NivelIdioma{Aleman: NivelC1, Ingles: NivelB2}, true},
+		{"le falta uno de los idiomas exigidos", 8, map[Idioma]NivelIdioma{Aleman: NivelB1}, false},
 	})
 }
 
 func TestNotaMinimaDelDestino(t *testing.T) {
-	soloAachen := soloAachenTeleco(t)
-	probarDestinosViables(t, soloAachen, []casoDestinosViables{
-		{"nota media igual a la nota mínima", 7, nivelesQueCumplen(), soloAachen},
-		{"nota media por debajo de la nota mínima", 6.9, nivelesQueCumplen(), map[int]Destino{}},
+	probarDestinosViables(t, numeroOrdenAachenTelecomunicaciones, []casoDestinoViable{
+		{"nota media igual a la nota mínima", 7, nivelesQueCumplen(), true},
+		{"nota media por debajo de la nota mínima", 6.9, nivelesQueCumplen(), false},
 	})
 }
 
@@ -127,18 +124,12 @@ func TestDestinoNuevo(t *testing.T) {
 }
 
 func TestDestinosViablesConDatosReales(t *testing.T) {
-	pdf := leerListadoReal(t)
-	listado := listadoReal(t)
 	estudiante, _ := NewEstudiante(5, map[Idioma]NivelIdioma{Portugues: NivelB2})
-	viables := listado.DestinosViables(estudiante)
-	politecnicoDiMilano, _ := pdf.buscarDestino(t, "POLITECNICO DI MILANO", Telecomunicaciones)
-	politecnicoDiBari, _ := pdf.buscarDestino(t, "POLITECNICO DI BARI", IngenieriaInformatica)
-	yildiz, _ := pdf.buscarDestino(t, "YILDIZ TECHNICAL UNIVERSITY", IngenieriaInformatica)
-	ankara, _ := pdf.buscarDestino(t, "ANKARA UNIVERSITY", IngenieriaInformatica)
-	esperados := []int{politecnicoDiMilano, politecnicoDiBari, yildiz, ankara}
-	assert.Equal(t, slices.Sorted(slices.Values(esperados)), slices.Sorted(maps.Keys(viables)))
-	assert.Equal(t, false, viables[politecnicoDiMilano].EsNuevo())
-	assert.Equal(t, true, viables[politecnicoDiBari].EsNuevo())
-	assert.Equal(t, false, viables[yildiz].EsNuevo())
-	assert.Equal(t, true, viables[ankara].EsNuevo())
+	viables := listadoReal(t).DestinosViables(estudiante)
+	esperados := []int{numeroOrdenPolitecnicoDiMilanoTelecomunicaciones, numeroOrdenPolitecnicoDiBariInformatica, numeroOrdenYildizInformatica, numeroOrdenAnkaraInformatica}
+	assert.Equal(t, esperados, slices.Sorted(maps.Keys(viables)))
+	assert.Equal(t, false, viables[numeroOrdenPolitecnicoDiMilanoTelecomunicaciones].EsNuevo())
+	assert.Equal(t, true, viables[numeroOrdenPolitecnicoDiBariInformatica].EsNuevo())
+	assert.Equal(t, false, viables[numeroOrdenYildizInformatica].EsNuevo())
+	assert.Equal(t, true, viables[numeroOrdenAnkaraInformatica].EsNuevo())
 }
