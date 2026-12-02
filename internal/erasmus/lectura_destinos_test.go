@@ -1,8 +1,6 @@
 package erasmus
 
 import (
-	"maps"
-	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,29 +8,14 @@ import (
 
 const rutaListadoReal = "../../datos/destinos.txt"
 
-type destinosDelPdf map[int]Destino
-
-func leerListadoReal(t *testing.T) destinosDelPdf {
+func leerListadoReal(t *testing.T) map[int]Destino {
 	destinos, err := leerDestinos(rutaListadoReal)
 	assert.Equal(t, nil, err)
 	return destinos
 }
 
-func (pdf destinosDelPdf) buscarDestino(t *testing.T, institucion string, titulacion Titulacion) (int, Destino) {
-	coincidencias := maps.Clone(pdf)
-	maps.DeleteFunc(coincidencias, func(_ int, destino Destino) bool {
-		_, ofertado := destino.cursos[titulacion]
-		return destino.institucion != institucion || !ofertado
-	})
-	numerosOrden := slices.Collect(maps.Keys(coincidencias))
-	assert.Equal(t, 1, len(numerosOrden))
-	return numerosOrden[0], coincidencias[numerosOrden[0]]
-}
-
 func TestLeerDestinos(t *testing.T) {
-	pdf := leerListadoReal(t)
-	_, hesSo := pdf.buscarDestino(t, "HES-SO HAUTE ÉCOLE SPÉCIALISÉE DE SUISSE OCCIDENTALE", Telecomunicaciones)
-	_, oporto := pdf.buscarDestino(t, "UNIVERSIDADE DO PORTO", IngenieriaInformatica)
+	destinos := leerListadoReal(t)
 	assert.Equal(t, Destino{
 		institucion: "HES-SO HAUTE ÉCOLE SPÉCIALISÉE DE SUISSE OCCIDENTALE",
 		plazas:      2,
@@ -40,24 +23,22 @@ func TestLeerDestinos(t *testing.T) {
 		cursos:      map[Titulacion][]int{Telecomunicaciones: {3, 4}},
 		notaMinima:  7,
 		idiomas:     map[Idioma]NivelIdioma{Frances: NivelB1},
-	}, hesSo)
+	}, destinos[numeroOrdenHesSoTelecomunicaciones])
 	assert.Equal(t, Destino{
 		institucion: "UNIVERSIDADE DO PORTO",
 		plazas:      2,
 		duracion:    9,
 		cursos:      map[Titulacion][]int{InformaticaYADE: {3, 4}, IngenieriaInformatica: {3, 4}, InformaticaYMatematicas: {3, 4}},
 		idiomas:     map[Idioma]NivelIdioma{Ingles: NivelB1, Portugues: NivelB1},
-	}, oporto)
+	}, destinos[numeroOrdenOportoInformatica])
 }
 
 func TestLeerCursosDeCadaTitulacion(t *testing.T) {
-	pdf := leerListadoReal(t)
-	_, yildiz := pdf.buscarDestino(t, "YILDIZ TECHNICAL UNIVERSITY", IngenieriaInformatica)
 	assert.Equal(t, map[Titulacion][]int{
 		IngenieriaInformatica:   {2, 3},
 		InformaticaYADE:         {3, 4},
 		InformaticaYMatematicas: {3, 4},
-	}, yildiz.cursos)
+	}, leerListadoReal(t)[numeroOrdenYildizInformatica].cursos)
 }
 
 func TestLeerTodoElListado(t *testing.T) {

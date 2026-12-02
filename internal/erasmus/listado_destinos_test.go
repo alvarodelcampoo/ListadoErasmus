@@ -8,9 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-const institucionAachen = "RHEINISCH-WESTFÄLISCHE TECHNISCHE HOCHSCHULE AACHEN"
-
 const (
+	numeroOrdenHesSoTelecomunicaciones               = 2
 	numeroOrdenAachenTelecomunicaciones              = 6
 	numeroOrdenPolitecnicoDiBariTelecomunicaciones   = 23
 	numeroOrdenPolitecnicoDiMilanoTelecomunicaciones = 27
@@ -18,6 +17,7 @@ const (
 	numeroOrdenMunichInformatica                     = 61
 	numeroOrdenPolitecnicoDiBariInformatica          = 82
 	numeroOrdenStipInformatica                       = 97
+	numeroOrdenOportoInformatica                     = 106
 	numeroOrdenYildizInformatica                     = 120
 	numeroOrdenAnkaraInformatica                     = 151
 )
