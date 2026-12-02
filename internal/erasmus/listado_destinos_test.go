@@ -23,7 +23,7 @@ const (
 )
 
 func listadoReal(t *testing.T) ListadoDestinos {
-	listado, err := NewListadoDestinos(rutaListadoReal, rutasAdjudicacionesReales()...)
+	listado, err := NewListadoDestinos(rutaListadoReal, rutasAdjudicacionesReales(t)...)
 	assert.Equal(t, nil, err)
 	return listado
 }
