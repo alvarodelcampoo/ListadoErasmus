@@ -15,7 +15,9 @@ const (
 	numeroOrdenPolitecnicoDiBariTelecomunicaciones   = 23
 	numeroOrdenPolitecnicoDiMilanoTelecomunicaciones = 27
 	numeroOrdenAachenInformatica                     = 49
+	numeroOrdenMunichInformatica                     = 61
 	numeroOrdenPolitecnicoDiBariInformatica          = 82
+	numeroOrdenStipInformatica                       = 97
 	numeroOrdenYildizInformatica                     = 120
 	numeroOrdenAnkaraInformatica                     = 151
 )
