@@ -8,14 +8,15 @@ import (
 
 const rutaListadoReal = "../../datos/destinos.txt"
 
-func leerListadoReal(t *testing.T) map[int]Destino {
+func TestLeerDestinos(t *testing.T) {
 	destinos, err := leerDestinos(rutaListadoReal)
 	assert.Equal(t, nil, err)
-	return destinos
+	t.Run("lee los datos de cada destino", func(t *testing.T) { probarDatosDeCadaDestino(t, destinos) })
+	t.Run("lee los cursos de cada titulación", func(t *testing.T) { probarCursosDeCadaTitulacion(t, destinos) })
+	t.Run("lee todo el listado", func(t *testing.T) { probarTodoElListado(t, destinos) })
 }
 
-func TestLeerDestinos(t *testing.T) {
-	destinos := leerListadoReal(t)
+func probarDatosDeCadaDestino(t *testing.T, destinos map[int]Destino) {
 	assert.Equal(t, Destino{
 		institucion: "HES-SO HAUTE ÉCOLE SPÉCIALISÉE DE SUISSE OCCIDENTALE",
 		plazas:      2,
@@ -33,16 +34,15 @@ func TestLeerDestinos(t *testing.T) {
 	}, destinos[numeroOrdenOportoInformatica])
 }
 
-func TestLeerCursosDeCadaTitulacion(t *testing.T) {
+func probarCursosDeCadaTitulacion(t *testing.T, destinos map[int]Destino) {
 	assert.Equal(t, map[Titulacion][]int{
 		IngenieriaInformatica:   {2, 3},
 		InformaticaYADE:         {3, 4},
 		InformaticaYMatematicas: {3, 4},
-	}, leerListadoReal(t)[numeroOrdenYildizInformatica].cursos)
+	}, destinos[numeroOrdenYildizInformatica].cursos)
 }
 
-func TestLeerTodoElListado(t *testing.T) {
-	destinos := leerListadoReal(t)
+func probarTodoElListado(t *testing.T, destinos map[int]Destino) {
 	destinosEnElPdf := 133
 	assert.Equal(t, destinosEnElPdf, len(destinos))
 }
