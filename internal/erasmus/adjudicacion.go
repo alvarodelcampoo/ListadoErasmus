@@ -5,6 +5,7 @@ import (
 	"maps"
 	"os"
 	"regexp"
+	"strconv"
 )
 
 type PlazaAdjudicada struct {
@@ -28,10 +29,19 @@ func leerAdjudicaciones(rutas ...string) (Adjudicaciones, error) {
 func leerAdjudicacion(ruta string) (map[string]PlazaAdjudicada, error) {
 	contenido, err := os.ReadFile(ruta)
 	plazas := map[string]PlazaAdjudicada{}
-	for _, fila := range buscarTodas(filaAdjudicacion, string(contenido)) {
-		plazas[fila["estudiante"]] = PlazaAdjudicada{numeroOrden: entero(fila["numeroOrden"]), notaTotal: decimal(fila["notaTotal"])}
+	errores := []error{err}
+	for _, fila := range filaAdjudicacion.FindAllStringSubmatch(string(contenido), -1) {
+		estudiante, plaza, errPlaza := leerPlaza(fila)
+		plazas[estudiante] = plaza
+		errores = append(errores, errPlaza)
 	}
-	return plazas, err
+	return plazas, errors.Join(errores...)
+}
+
+func leerPlaza(fila []string) (string, PlazaAdjudicada, error) {
+	numeroOrden, errNumeroOrden := strconv.Atoi(fila[filaAdjudicacion.SubexpIndex("numeroOrden")])
+	notaTotal, errNotaTotal := strconv.ParseFloat(fila[filaAdjudicacion.SubexpIndex("notaTotal")], 64)
+	return fila[filaAdjudicacion.SubexpIndex("estudiante")], PlazaAdjudicada{numeroOrden: numeroOrden, notaTotal: notaTotal}, errors.Join(errNumeroOrden, errNotaTotal)
 }
 
 func (adjudicaciones Adjudicaciones) ultimaPlazaDeCadaEstudiante() map[string]PlazaAdjudicada {
