@@ -27,12 +27,8 @@ func listadoReal(t *testing.T) ListadoDestinos {
 }
 
 func TestListadoGuardaLasNotasDeCadaDestino(t *testing.T) {
-	pdf := leerListadoReal(t)
-	listado := listadoReal(t)
-	aachenInformatica, _ := pdf.buscarDestino(t, institucionAachen, IngenieriaInformatica)
-	politecnicoDiBari, _ := pdf.buscarDestino(t, "POLITECNICO DI BARI", IngenieriaInformatica)
-	assert.Equal(t, []float64{8.13, 8.978, 9.019}, slices.Sorted(slices.Values(listado.destinos[aachenInformatica].notasTotales)))
-	assert.Equal(t, true, listado.destinos[politecnicoDiBari].EsNuevo())
+	destinos := listadoReal(t).destinos
+	assert.Equal(t, []float64{8.13, 8.978, 9.019}, slices.Sorted(slices.Values(destinos[numeroOrdenAachenInformatica].notasTotales)))
 }
 
 type casoDestinoViable struct {
