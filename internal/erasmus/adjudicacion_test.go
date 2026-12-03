@@ -25,8 +25,10 @@ func TestAdjudicaciones(t *testing.T) {
 
 func probarNotaYDestinoDeCadaEstudiante(t *testing.T, adjudicaciones Adjudicaciones) {
 	tercera := adjudicaciones[2]
-	assert.Equal(t, PlazaAdjudicada{numeroOrden: numeroOrdenMunichInformatica, notaTotal: 8.221}, tercera["ESTUDIANTE 166"])
-	assert.Equal(t, PlazaAdjudicada{numeroOrden: numeroOrdenStipInformatica, notaTotal: 5.992}, tercera["ESTUDIANTE 021"])
+	assert.Equal(t, numeroOrdenMunichInformatica, tercera["ESTUDIANTE 166"].numeroOrden)
+	assert.Equal(t, 8.221, tercera["ESTUDIANTE 166"].notaTotal)
+	assert.Equal(t, numeroOrdenStipInformatica, tercera["ESTUDIANTE 021"].numeroOrden)
+	assert.Equal(t, 5.992, tercera["ESTUDIANTE 021"].notaTotal)
 }
 
 func probarTodasLasAdjudicaciones(t *testing.T, adjudicaciones Adjudicaciones) {
@@ -41,7 +43,8 @@ func probarUltimaPlazaDeCadaEstudiante(t *testing.T, adjudicaciones Adjudicacion
 	plazas := adjudicaciones.ultimaPlazaDeCadaEstudiante()
 	estudiantesDistintos := 172
 	assert.Equal(t, estudiantesDistintos, len(plazas))
-	assert.Equal(t, PlazaAdjudicada{numeroOrden: numeroOrdenAachenInformatica, notaTotal: 8.13}, plazas["ESTUDIANTE 020"])
+	assert.Equal(t, numeroOrdenAachenInformatica, plazas["ESTUDIANTE 020"].numeroOrden)
+	assert.Equal(t, 8.13, plazas["ESTUDIANTE 020"].notaTotal)
 }
 
 func probarNotasPorDestino(t *testing.T, adjudicaciones Adjudicaciones) {
