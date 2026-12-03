@@ -25,13 +25,21 @@ const (
 func TestListadoDestinos(t *testing.T) {
 	listado, err := NewListadoDestinos(rutaListadoReal, rutasAdjudicacionesReales(t)...)
 	assert.Equal(t, nil, err)
-	t.Run("guarda las notas de cada destino", func(t *testing.T) { probarNotasDeCadaDestino(t, listado) })
-	t.Run("requisito de idiomas", func(t *testing.T) { probarRequisitoDeIdiomas(t, listado) })
-	t.Run("nota mínima del destino", func(t *testing.T) { probarNotaMinimaDelDestino(t, listado) })
-	t.Run("nota ponderada", func(t *testing.T) { probarNotaPonderada(t, listado) })
-	t.Run("nota de corte", func(t *testing.T) { probarNotaDeCorte(t, listado) })
-	t.Run("destino nuevo", func(t *testing.T) { probarDestinoNuevo(t, listado) })
-	t.Run("destinos viables con datos reales", func(t *testing.T) { probarDestinosViablesConDatosReales(t, listado) })
+	pruebas := []struct {
+		nombre string
+		probar func(*testing.T, ListadoDestinos)
+	}{
+		{"guarda las notas de cada destino", probarNotasDeCadaDestino},
+		{"requisito de idiomas", probarRequisitoDeIdiomas},
+		{"nota mínima del destino", probarNotaMinimaDelDestino},
+		{"nota ponderada", probarNotaPonderada},
+		{"nota de corte", probarNotaDeCorte},
+		{"destino nuevo", probarDestinoNuevo},
+		{"destinos viables con datos reales", probarDestinosViablesConDatosReales},
+	}
+	for _, prueba := range pruebas {
+		t.Run(prueba.nombre, func(t *testing.T) { prueba.probar(t, listado) })
+	}
 }
 
 func probarNotasDeCadaDestino(t *testing.T, listado ListadoDestinos) {
