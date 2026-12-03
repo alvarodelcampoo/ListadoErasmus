@@ -12,9 +12,17 @@ func TestLeerDestinos(t *testing.T) {
 	listado, err := NewListadoDestinos(rutaListadoReal)
 	assert.Equal(t, nil, err)
 	destinos := listado.destinos
-	t.Run("lee los datos de cada destino", func(t *testing.T) { probarDatosDeCadaDestino(t, destinos) })
-	t.Run("lee los cursos de cada titulación", func(t *testing.T) { probarCursosDeCadaTitulacion(t, destinos) })
-	t.Run("lee todo el listado", func(t *testing.T) { probarTodoElListado(t, destinos) })
+	pruebas := []struct {
+		nombre string
+		probar func(*testing.T, map[int]Destino)
+	}{
+		{"lee los datos de cada destino", probarDatosDeCadaDestino},
+		{"lee los cursos de cada titulación", probarCursosDeCadaTitulacion},
+		{"lee todo el listado", probarTodoElListado},
+	}
+	for _, prueba := range pruebas {
+		t.Run(prueba.nombre, func(t *testing.T) { prueba.probar(t, destinos) })
+	}
 }
 
 func probarDatosDeCadaDestino(t *testing.T, destinos map[int]Destino) {
