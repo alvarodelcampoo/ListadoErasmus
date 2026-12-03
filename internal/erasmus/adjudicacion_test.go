@@ -17,10 +17,18 @@ func rutasAdjudicacionesReales(t *testing.T) []string {
 func TestAdjudicaciones(t *testing.T) {
 	adjudicaciones, err := leerAdjudicaciones(rutasAdjudicacionesReales(t)...)
 	assert.Equal(t, nil, err)
-	t.Run("lee la nota total y el destino de cada estudiante", func(t *testing.T) { probarNotaYDestinoDeCadaEstudiante(t, adjudicaciones) })
-	t.Run("lee todas las adjudicaciones", func(t *testing.T) { probarTodasLasAdjudicaciones(t, adjudicaciones) })
-	t.Run("cada estudiante se queda con su última plaza", func(t *testing.T) { probarUltimaPlazaDeCadaEstudiante(t, adjudicaciones) })
-	t.Run("junta las notas de cada destino", func(t *testing.T) { probarNotasPorDestino(t, adjudicaciones) })
+	pruebas := []struct {
+		nombre string
+		probar func(*testing.T, Adjudicaciones)
+	}{
+		{"lee la nota total y el destino de cada estudiante", probarNotaYDestinoDeCadaEstudiante},
+		{"lee todas las adjudicaciones", probarTodasLasAdjudicaciones},
+		{"cada estudiante se queda con su última plaza", probarUltimaPlazaDeCadaEstudiante},
+		{"junta las notas de cada destino", probarNotasPorDestino},
+	}
+	for _, prueba := range pruebas {
+		t.Run(prueba.nombre, func(t *testing.T) { prueba.probar(t, adjudicaciones) })
+	}
 }
 
 func probarNotaYDestinoDeCadaEstudiante(t *testing.T, adjudicaciones Adjudicaciones) {
