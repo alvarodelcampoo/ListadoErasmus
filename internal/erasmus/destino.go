@@ -30,10 +30,14 @@ func (d Destino) bonificaIdioma(idioma Idioma, nivel NivelIdioma) bool {
 	return (exigido || len(d.idiomas) == 0) && nivel > d.idiomas[idioma]
 }
 
-func (d Destino) notaPonderada(notaMedia float64, niveles map[Idioma]NivelIdioma) float64 {
+func (d Destino) nivelesQueBonifican(niveles map[Idioma]NivelIdioma) []NivelIdioma {
 	bonificables := maps.Clone(niveles)
 	maps.DeleteFunc(bonificables, func(idioma Idioma, nivel NivelIdioma) bool { return !d.bonificaIdioma(idioma, nivel) })
-	return notaMedia + slices.Max(append(slices.Collect(maps.Values(bonificables)), 0)).bonificacion()
+	return slices.Collect(maps.Values(bonificables))
+}
+
+func (d Destino) notaPonderada(notaMedia float64, niveles map[Idioma]NivelIdioma) float64 {
+	return notaMedia + slices.Max(append(d.nivelesQueBonifican(niveles), sinNivel)).bonificacion()
 }
 
 func (d Destino) EsNuevo() bool {
