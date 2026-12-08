@@ -17,6 +17,7 @@ func TestBonificacionSobre(t *testing.T) {
 		"con un C1 donde piden B2 suma lo del C1": {NivelC1, NivelB2, bonificacionDeNivel[NivelC1]},
 		"con un C2 donde piden B1 suma lo del C2": {NivelC2, NivelB1, bonificacionDeNivel[NivelC2]},
 		"con menos nivel del que pide no suma":    {NivelB1, NivelB2, sinBonificacion},
+		"si no piden nivel suma lo de mi nivel":   {NivelB2, SinNivel, bonificacionDeNivel[NivelB2]},
 	}
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
