@@ -20,9 +20,10 @@ func TestListadoDestinos(t *testing.T) {
 	listado, err := NewListadoDestinos(rutaListado)
 	is.New(t).NoErr(err)
 	pruebas := map[string]func(*testing.T, ListadoDestinos){
-		"idiomas que pide cada destino": probarIdiomasQuePideCadaDestino,
-		"nota en cada destino":          probarNotaEnCadaDestino,
-		"nota media fuera de rango":     probarNotaMediaFueraDeRango,
+		"idiomas que pide cada destino":  probarIdiomasQuePideCadaDestino,
+		"nota en cada destino":           probarNotaEnCadaDestino,
+		"nota media fuera de rango":      probarNotaMediaFueraDeRango,
+		"bonificación de varios idiomas": probarBonificacionVariosIdiomas,
 	}
 	for nombre, probar := range pruebas {
 		t.Run(nombre, func(t *testing.T) {
@@ -82,6 +83,29 @@ func probarNotaMediaFueraDeRango(t *testing.T, listado ListadoDestinos) {
 			_, err := listado.NotaEnCadaDestino(notaMedia, NivelesIdioma{})
 			var fueraDeRango *NotaMediaFueraDeRangoError
 			is.New(t).True(errors.As(err, &fueraDeRango))
+		})
+	}
+}
+
+func probarBonificacionVariosIdiomas(t *testing.T, listado ListadoDestinos) {
+	casos := map[string]struct {
+		mios        NivelesIdioma
+		numeroOrden int
+		esperada    float64
+	}{
+		"si cumplo los dos y supero los dos suma los dos": {NivelesIdioma{Frances: NivelB2, Ingles: NivelC1}, numeroOrdenLausanne, bonificacionDeNivel[NivelB2] + bonificacionDeNivel[NivelC1]},
+		"si cumplo los dos y supero uno solo suma ese":    {NivelesIdioma{Frances: NivelB1, Ingles: NivelC1}, numeroOrdenLausanne, bonificacionDeNivel[NivelC1]},
+		"si supero uno y no llego al otro solo suma ese":  {NivelesIdioma{Frances: NivelB2, Ingles: NivelB1}, numeroOrdenLausanne, bonificacionDeNivel[NivelB2]},
+		"si cumplo los dos justos no suma":                {NivelesIdioma{Frances: NivelB1, Ingles: NivelB2}, numeroOrdenLausanne, sinBonificacion},
+		"sin idiomas no suma":                             {NivelesIdioma{}, numeroOrdenLausanne, sinBonificacion},
+		"un idioma que no piden también suma":             {NivelesIdioma{Frances: NivelC1, Ingles: NivelB2}, numeroOrdenLyon, bonificacionDeNivel[NivelC1] + bonificacionDeNivel[NivelB2]},
+		"si no piden ninguno suman todos los míos":        {NivelesIdioma{Frances: NivelB2, Ingles: NivelC1}, numeroOrdenBari, bonificacionDeNivel[NivelB2] + bonificacionDeNivel[NivelC1]},
+	}
+	for nombre, caso := range casos {
+		t.Run(nombre, func(t *testing.T) {
+			t.Parallel()
+			pedidos := listado.destinos[caso.numeroOrden].idiomas
+			is.New(t).Equal(caso.mios.bonificacionTotalSobre(pedidos), caso.esperada)
 		})
 	}
 }
