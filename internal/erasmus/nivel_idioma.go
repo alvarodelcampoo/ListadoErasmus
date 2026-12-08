@@ -17,3 +17,10 @@ var bonificacionDeNivel = map[NivelIdioma]float64{
 	NivelC1: 1.5,
 	NivelC2: 2,
 }
+
+func (n NivelIdioma) bonificacionSobre(pedido NivelIdioma) float64 {
+	if n <= pedido {
+		return sinBonificacion
+	}
+	return bonificacionDeNivel[n]
+}
