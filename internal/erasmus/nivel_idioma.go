@@ -12,7 +12,7 @@ const (
 
 const sinBonificacion = 0.0
 
-var bonificacionDeNivel = map[NivelIdioma]float64 {
+var bonificacionDeNivel = map[NivelIdioma]float64{
 	NivelB1: 0.5,
 	NivelB2: 1,
 	NivelC1: 1.5,
