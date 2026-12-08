@@ -4,7 +4,7 @@
 
 Se han buscado herramientas para Go. Para cada nivel, biblioteca de aserciones, framework de tests y test runner, se ha buscado por separado, partiendo de lo que trae el propio lenguaje en su documentación oficial ([testing](https://pkg.go.dev/testing)) y añadiendo las alternativas más conocidas del apartado de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing), una lista revisada de herramientas de Go.
 
-En cada nivel, los criterios están ordenados por importancia: se aplica el primero y, solo entre las opciones que empaten en él, el siguiente. Lo fácil que es entender el test va antes que la velocidad porque cada vez que un test falla hay que leerlo para saber qué se ha roto.
+En cada nivel, los criterios están ordenados por importancia: se aplica el primero y, solo entre las opciones que empaten en él, el siguiente. El tiempo va siempre al final, porque solo importa entre opciones que hacen lo mismo.
 
 ## Biblioteca de aserciones
 
@@ -12,23 +12,23 @@ La biblioteca de aserciones es la que compara el resultado obtenido con el esper
 
 ### Criterios
 
-1. Lo fácil que es entender qué comprueba el test, siguiendo la S de [FIRST](https://medium.com/@tasdikrahman/f-i-r-s-t-principles-of-testing-1a497acda8d6): las líneas que ocupa la misma comprobación y las funciones propias de la herramienta que hay que conocer para leerla.
-2. Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST, que se paga cada vez que se lanzan los tests.
+1. Si tiene una aserción propia para comprobar que una función devuelve el error que debe, porque los errores también hay que testearlos.
+2. Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST.
 
 ### Opciones
 
-Cada opción se ha probado comparando el destino 2 leído de `datos/destinos.txt` con el esperado. Para el primer criterio se cuentan las líneas de comprobación y las funciones de la herramienta que hay que conocer para leerla. Para el segundo, el tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con esa misma comparación 3 veces para calentar y después 30 veces, y da la media.
+Cada opción se ha probado con el mismo test: crear un estudiante con una nota media de 11 y comprobar que NewEstudiante devuelve NotaMediaFueraDeRangoError. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con esa misma comparación 3 veces para calentar y después 30 veces, y da la media.
 
 ![Tiempo de 30 ejecuciones de go test con cada opción](../images/Captura_aserciones.png)
 
-- **Paquete estándar [testing](https://pkg.go.dev/testing):** se compara con `reflect.DeepEqual` y el fallo se marca con `t.Errorf`, escribiendo el mensaje a mano. La comprobación ocupa 3 líneas y usa 2 funciones, `reflect.DeepEqual` y `t.Errorf`. Tarda 309 ms.
-- **[go-cmp](https://github.com/google/go-cmp):** biblioteca para comparar valores. Hay que pasarle `cmp.AllowUnexported` con cada tipo que tenga campos privados, y el fallo se marca con `t.Errorf`. La comprobación ocupa 3 líneas y usa 3 funciones, `cmp.Diff`, `cmp.AllowUnexported` y `t.Errorf`. Tarda 328 ms.
-- **[testify](https://github.com/stretchr/testify):** la comprobación es `assert.Equal(t, esperado, obtenido)`, que ocupa 1 línea y usa 1 función. Tarda 472 ms.
-- **[is](https://github.com/matryer/is):** la comprobación es `is.New(t).Equal(obtenido, esperado)`, que ocupa 1 línea y usa 2 funciones, `is.New` y `Equal`. Tarda 292 ms.
+- **Paquete estándar [testing](https://pkg.go.dev/testing):** no tiene aserciones, el error se comprueba con errors.As y el fallo se marca con t.Errorf, escribiendo el mensaje a mano. Tarda 178 ms.
+- **[go-cmp](https://github.com/google/go-cmp):** compara valores, así que el error se compara con el esperado usando cmp.Diff y el fallo se marca con t.Errorf, escribiendo el mensaje a mano. Tarda 189 ms.
+- **[testify](https://github.com/stretchr/testify):** tiene assert.ErrorAs, que comprueba el tipo de error en una sola llamada. Tarda 274 ms.
+- **[is](https://github.com/matryer/is):** solo tiene is.NoErr, que comprueba que no hay error, pero no cuál es. Tarda 167 ms.
 
 ### Decisión
 
-Usamos testify porque gana el primer criterio: la comprobación ocupa una línea y solo hay que conocer `assert.Equal`, mientras que is necesita dos funciones, y testing y go-cmp, tres líneas. Como no hay empate en el primero, el tiempo no llega a decidir, aunque testify sea la más lenta, con 472 ms frente a los 292 ms de is.
+Usamos testify porque es la única opción que tiene una aserción propia para comprobar qué error se devuelve. Como no hay empate en el primer criterio, el tiempo no llega a decidir.
 
 ## Framework de tests
 
@@ -36,22 +36,22 @@ El framework de tests es el que organiza los tests: los agrupa con un nombre, pa
 
 ### Criterios
 
-1. Lo fácil que es entender el test, siguiendo la S de [FIRST](https://medium.com/@tasdikrahman/f-i-r-s-t-principles-of-testing-1a497acda8d6): las líneas que ocupa el mismo test y las funciones propias del framework que hay que conocer para leerlo.
-2. Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST, que se paga cada vez que se lanzan los tests.
+1. Si deja lanzar los casos de un test en paralelo, siguiendo la I de FIRST, así se comprueba que ningún caso depende de otro.
+2. Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST.
 
 ### Opciones
 
-Cada opción se ha probado con el mismo test, comprobar la nota ponderada de dos destinos reales, uno que pide inglés y otro que pide otro idioma. Para comparar solo el framework, las comprobaciones se hacen en los tres con la misma biblioteca de aserciones, testify. Para el primer criterio se cuentan las líneas del test y las funciones propias del framework que hay que conocer para leerlo. Para el segundo, el tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
+Cada opción se ha probado con el mismo test, el de la nota media fuera de rango, con varios casos como subtests, lanzado en paralelo. Las comprobaciones se hacen con testify en las tres. Para el segundo, el tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
 
 ![Tiempo de 30 ejecuciones de go test con cada framework](../images/Captura_frameworks.png)
 
-- **Paquete estándar [testing](https://pkg.go.dev/testing):** cada caso se agrupa con `t.Run("nombre", ...)` dentro de una función `TestXxx`. El test ocupa 11 líneas y la función propia para agrupar es `t.Run`. Tarda 478 ms.
-- **[Ginkgo](https://github.com/onsi/ginkgo):** framework de estilo BDD (Behavior-Driven Development), con bloques `Describe` e `It`, `BeforeEach` para preparar los datos, `RunSpecs` para arrancar la suite y `GinkgoT` para pasarle el test a testify. El test ocupa 17 líneas y hay que conocer esas cinco funciones propias. Tarda 597 ms.
-- **[GoConvey](https://github.com/smartystreets/goconvey):** framework de estilo BDD (Behavior-Driven Development) con bloques `Convey` anidados. El test ocupa 13 líneas y la única función propia es `Convey`. Tarda 504 ms.
+- **Paquete estándar [testing](https://pkg.go.dev/testing):** cada caso va en un t.Run, que se lanza en paralelo con t.Parallel(). Tarda 267 ms.
+- **[Ginkgo](https://github.com/onsi/ginkgo):** lanza los casos en paralelo con `ginkgo -p`. Tarda 377 ms.
+- **[GoConvey](https://github.com/smartystreets/goconvey):** no lo permite: si se intenta lanzar los casos en paralelo, el test falla. Tarda 245 ms.
 
 ### Decisión
 
-Usamos el paquete estándar `testing`, porque gana el primer criterio: su test ocupa 11 líneas y solo hay que conocer `t.Run`, mientras que GoConvey necesita 13 líneas y Ginkgo 17 líneas y cinco funciones propias. Como no hay empate en el primero, el tiempo no llega a decidir, aunque `testing` también es el más rápido: 478 ms, frente a 504 ms GoConvey y 597 ms Ginkgo.
+testing y Ginkgo permiten lanzar los casos en paralelo y GoConvey no, así que decide el tiempo: testing tarda 267 ms frente a los 377 ms de Ginkgo. Usamos el paquete estándar testing.
 
 Dentro de cada `t.Run`, las comprobaciones se hacen con testify, la biblioteca de aserciones elegida, pasándole el `t` del subtest: `assert.Equal(t, esperado, obtenido)`.
 
@@ -61,18 +61,17 @@ El test runner es la orden que busca los tests del repositorio, los compila, los
 
 ### Criterios
 
-1. Tiene que poder lanzarse desde la tarea `test` del Makefile y terminar solo, para que `make test` acabe e informe de si los tests pasan.
-2. Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST, que se paga cada vez que se lanzan los tests.
+Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST.
 
 ### Opciones
 
-Cada opción se ha probado lanzando los tests del proyecto con los fuentes sin permiso de escritura (`chmod -R a-w`). El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza cada orden 3 veces para calentar y después 30 veces, y da la media.
+El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza cada orden 3 veces para calentar y después 30 veces, y da la media. Además, cada opción se ha lanzado con los fuentes sin permiso de escritura (`chmod -R a-w`), porque en el objetivo 5 no se podrá escribir en el directorio de los fuentes.
 
 ![Tiempo de 30 ejecuciones de los tests con cada test runner](../images/Captura_runners.png)
 
-- **[go test](https://pkg.go.dev/cmd/go#hdr-Test_packages):** la orden que trae Go. Con `go test ./...` busca los tests de todos los paquetes, los compila y los ejecuta. Lo que compila lo guarda en la caché de Go, fuera del repositorio. Con los fuentes sin permiso de escritura funciona y termina solo. Tarda 342 ms.
-- **[ginkgo](https://github.com/onsi/ginkgo):** la orden de Ginkgo, que también lanza los tests escritos con `testing`. Sin opciones falla con los fuentes sin permiso de escritura, porque deja el binario de los tests en el directorio del paquete, pero con `-o` se le puede decir que lo deje en otro sitio. Termina solo. Tarda 465 ms.
+- **[go test](https://pkg.go.dev/cmd/go#hdr-Test_packages):** la orden que trae Go. Con `go test ./...` busca los tests de todos los paquetes, los compila y los ejecuta. Lo que compila lo guarda en la caché de Go, fuera del repositorio, así que funciona con los fuentes sin permiso de escritura. Tarda 277 ms.
+- **[ginkgo](https://github.com/onsi/ginkgo):** la orden de Ginkgo, que también lanza los tests escritos con `testing`. Deja el binario de los tests en el directorio del paquete, así que con los fuentes sin permiso de escritura solo funciona si se le indica otro sitio con `-o`. Tarda 294 ms.
 
 ### Decisión
 
-Usamos `go test ./...`, lanzado con `make test`. Los dos cumplen el primer cirterio, así que decide el segundo: go test tarda 342 ms frente a los 465 ms de ginkgo.
+Usamos `go test ./...`, lanzado con `make test`, porque es el que menos tarda: go test tarda 277 ms frente a los 294 ms de ginkgo.
