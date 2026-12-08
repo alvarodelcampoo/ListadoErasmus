@@ -25,3 +25,5 @@ func (n NivelIdioma) bonificacionSobre(pedido NivelIdioma) float64 {
 	}
 	return bonificacionDeNivel[n]
 }
+
+type NivelesIdioma map[Idioma]NivelIdioma

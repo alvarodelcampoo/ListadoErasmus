@@ -4,10 +4,10 @@ import "maps"
 
 type Estudiante struct {
 	notaMedia float64
-	niveles   map[Idioma]NivelIdioma
+	niveles   NivelesIdioma
 }
 
-func NewEstudiante(notaMedia float64, niveles map[Idioma]NivelIdioma) (Estudiante, error) {
+func NewEstudiante(notaMedia float64, niveles NivelesIdioma) (Estudiante, error) {
 	if !notaEnRango(notaMedia, notaExpedienteMaxima) {
 		return Estudiante{}, &NotaMediaFueraDeRangoError{Nota: notaMedia}
 	}
