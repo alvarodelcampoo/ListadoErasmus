@@ -13,3 +13,7 @@ func newEstudiante(notaMedia float64, niveles NivelesIdioma) (Estudiante, error)
 	}
 	return Estudiante{notaMedia: notaMedia, niveles: maps.Clone(niveles)}, nil
 }
+
+func (e Estudiante) notaEn(destino Destino) float64 {
+	return e.notaMedia + e.niveles.bonificacionTotalSobre(destino.idiomas)
+}
