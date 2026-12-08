@@ -12,23 +12,22 @@ La biblioteca de aserciones es la que compara el resultado obtenido con el esper
 
 ### Criterios
 
-1. Si tiene una aserción propia para comprobar que una función devuelve el error que debe, porque los errores también hay que testearlos.
-2. Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST.
+Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST.
 
 ### Opciones
 
-Cada opción se ha probado con el mismo test: crear un estudiante con una nota media de 11 y comprobar que NewEstudiante devuelve NotaMediaFueraDeRangoError. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
+Cada opción se ha probado con el mismo test: comprobar que con una nota media de 11 se devuelve NotaMediaFueraDeRangoError. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
 
 ![Tiempo de 30 ejecuciones de go test con cada opción](../images/Captura_aserciones.png)
 
-- **Paquete estándar [testing](https://pkg.go.dev/testing):** no tiene aserciones: el error se comprueba con errors.As y el fallo se marca con t.Errorf, escribiendo el mensaje a mano. Tarda 178 ms.
-- **[go-cmp](https://github.com/google/go-cmp):** compara valores, así que el error se compara con el esperado usando cmp.Diff y el fallo se marca con t.Errorf, escribiendo el mensaje a mano. Tarda 189 ms.
-- **[testify](https://github.com/stretchr/testify):** tiene assert.ErrorAs, que comprueba el tipo de error en una sola llamada. Tarda 274 ms.
-- **[is](https://github.com/matryer/is):** solo tiene is.NoErr, que comprueba que no hay error, pero no cuál es. Tarda 167 ms.
+- **Sin biblioteca, con el paquete estándar [testing](https://pkg.go.dev/testing):** testing no tiene aserciones, así que el error se comprueba con errors.As dentro de un if y el fallo se marca con t.Errorf. Tarda 178 ms.
+- **[go-cmp](https://github.com/google/go-cmp):** compara valores con cmp.Diff y el fallo se marca con t.Errorf. Tarda 189 ms.
+- **[testify](https://github.com/stretchr/testify):** comprueba el error con assert.ErrorAs. Tarda 274 ms.
+- **[is](https://github.com/matryer/is):** comprueba el error con is.True(errors.As(...)). Tarda 167 ms.
 
 ### Decisión
 
-Usamos testify porque es la única opción que tiene una aserción propia para comprobar qué error se devuelve. Como no hay empate en el primer criterio, el tiempo no llega a decidir.
+Usamos is porque es la que menos tarda: 167 ms, frente a los 178 ms sin biblioteca, los 189 ms de go-cmp y los 274 ms de testify.
 
 ## Framework de tests
 
@@ -41,19 +40,19 @@ El framework de tests es el que organiza los tests: los agrupa con un nombre, pa
 
 ### Opciones
 
-Cada opción se ha probado con el mismo test, el de la nota media fuera de rango, con varios casos como subtests, lanzado en paralelo. Las comprobaciones se hacen con testify en las tres. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
+Cada opción se ha probado con el mismo test, el de la nota media fuera de rango, con varios casos como subtests, lanzado en paralelo. Las comprobaciones se hacen con is en las tres. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
 
 ![Tiempo de 30 ejecuciones de go test con cada framework](../images/Captura_frameworks.png)
 
-- **Paquete estándar [testing](https://pkg.go.dev/testing):** cada caso va en un t.Run, que se lanza en paralelo con t.Parallel(). Tarda 267 ms.
-- **[Ginkgo](https://github.com/onsi/ginkgo):** lanza los casos en paralelo con `ginkgo -p`. Tarda 377 ms.
-- **[GoConvey](https://github.com/smartystreets/goconvey):** no lo permite: si se intenta lanzar los casos en paralelo, el test falla. Tarda 245 ms.
+- **Paquete estándar [testing](https://pkg.go.dev/testing):** cada caso va en un t.Run, que se lanza en paralelo con t.Parallel(). Tarda 182 ms.
+- **[Ginkgo](https://github.com/onsi/ginkgo):** lanza los casos en paralelo con `ginkgo -p`. Tarda 374 ms.
+- **[GoConvey](https://github.com/smartystreets/goconvey):** no lo permite: si se intenta lanzar los casos en paralelo, el test falla. Tarda 200 ms.
 
 ### Decisión
 
-testing y Ginkgo permiten lanzar los casos en paralelo y GoConvey no, así que decide el tiempo: testing tarda 267 ms frente a los 377 ms de Ginkgo. Usamos el paquete estándar testing.
+testing y Ginkgo permiten lanzar los casos en paralelo y GoConvey no, así que decide el tiempo: testing tarda 182 ms frente a los 374 ms de Ginkgo. Usamos el paquete estándar testing.
 
-Dentro de cada `t.Run`, las comprobaciones se hacen con testify, la biblioteca de aserciones elegida, pasándole el `t` del subtest: `assert.Equal(t, esperado, obtenido)`.
+Dentro de cada `t.Run`, las comprobaciones se hacen con is, la biblioteca de aserciones elegida, creándola con el `t` del subtest: `is.New(t).Equal(obtenido, esperado)`.
 
 ## Test runner
 
