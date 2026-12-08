@@ -47,7 +47,7 @@ func TestBonificacionVariosIdiomas(t *testing.T) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, caso.esperada, caso.mios.bonificacionSobre(caso.pedidos))
+			assert.Equal(t, caso.esperada, caso.mios.bonificacionTotalSobre(caso.pedidos))
 		})
 	}
 }

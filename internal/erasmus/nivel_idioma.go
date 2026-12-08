@@ -27,3 +27,11 @@ func (n NivelIdioma) bonificacionSobre(pedido NivelIdioma) float64 {
 }
 
 type NivelesIdioma map[Idioma]NivelIdioma
+
+func (n NivelesIdioma) bonificacionTotalSobre(pedidos NivelesIdioma) float64 {
+	bonificacion := sinBonificacion
+	for idioma, nivel := range n {
+		bonificacion += nivel.bonificacionSobre(pedidos[idioma])
+	}
+	return bonificacion
+}
