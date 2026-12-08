@@ -3,7 +3,8 @@ package erasmus
 type NivelIdioma int
 
 const (
-	NivelB1 NivelIdioma = iota + 1
+	SinNivel NivelIdioma = iota
+	NivelB1
 	NivelB2
 	NivelC1
 	NivelC2
