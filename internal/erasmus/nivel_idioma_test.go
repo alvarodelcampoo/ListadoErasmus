@@ -3,7 +3,7 @@ package erasmus
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"github.com/matryer/is"
 )
 
 func TestBonificacionSobre(t *testing.T) {
@@ -22,7 +22,7 @@ func TestBonificacionSobre(t *testing.T) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, caso.esperada, caso.mio.bonificacionSobre(caso.pedido))
+			is.New(t).Equal(caso.mio.bonificacionSobre(caso.pedido), caso.esperada)
 		})
 	}
 }
@@ -47,7 +47,7 @@ func TestBonificacionVariosIdiomas(t *testing.T) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, caso.esperada, caso.mios.bonificacionTotalSobre(caso.pedidos))
+			is.New(t).Equal(caso.mios.bonificacionTotalSobre(caso.pedidos), caso.esperada)
 		})
 	}
 }

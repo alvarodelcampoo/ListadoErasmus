@@ -1,10 +1,10 @@
 package erasmus
 
 import (
+	"errors"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
+	"github.com/matryer/is"
 )
 
 const (
@@ -18,7 +18,7 @@ const (
 func TestListadoDestinos(t *testing.T) {
 	t.Parallel()
 	listado, err := NewListadoDestinos(rutaListado)
-	require.NoError(t, err)
+	is.New(t).NoErr(err)
 	pruebas := map[string]func(*testing.T, ListadoDestinos){
 		"idiomas que pide cada destino": probarIdiomasQuePideCadaDestino,
 		"nota en cada destino":          probarNotaEnCadaDestino,
@@ -45,7 +45,7 @@ func probarIdiomasQuePideCadaDestino(t *testing.T, listado ListadoDestinos) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, caso.pedidos, listado.destinos[caso.numeroOrden].idiomas)
+			is.New(t).Equal(listado.destinos[caso.numeroOrden].idiomas, caso.pedidos)
 		})
 	}
 }
@@ -53,7 +53,7 @@ func probarIdiomasQuePideCadaDestino(t *testing.T, listado ListadoDestinos) {
 func probarNotaEnCadaDestino(t *testing.T, listado ListadoDestinos) {
 	const notaMedia = 7.5
 	notas, err := listado.NotaEnCadaDestino(notaMedia, NivelesIdioma{Ingles: NivelB2})
-	require.NoError(t, err)
+	is.New(t).NoErr(err)
 	casos := map[string]struct {
 		numeroOrden int
 		esperada    float64
@@ -66,7 +66,7 @@ func probarNotaEnCadaDestino(t *testing.T, listado ListadoDestinos) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, caso.esperada, notas[caso.numeroOrden])
+			is.New(t).Equal(notas[caso.numeroOrden], caso.esperada)
 		})
 	}
 }
@@ -81,7 +81,7 @@ func probarNotaMediaFueraDeRango(t *testing.T, listado ListadoDestinos) {
 			t.Parallel()
 			_, err := listado.NotaEnCadaDestino(notaMedia, NivelesIdioma{})
 			var fueraDeRango *NotaMediaFueraDeRangoError
-			assert.ErrorAs(t, err, &fueraDeRango)
+			is.New(t).True(errors.As(err, &fueraDeRango))
 		})
 	}
 }
