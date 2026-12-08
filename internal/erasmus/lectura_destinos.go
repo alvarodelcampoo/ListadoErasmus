@@ -57,7 +57,7 @@ func leerDestino(bloque string) (int, Destino, error) {
 	meses, errMeses := strconv.Atoi(dato("meses"))
 	notaMinima, errNotaMinima := leerNotaMinima(dato("notaMinima"))
 	cursos, errCursos := leerCursos(bloque)
-	destino, errDestino := NewDestino(dato("institucion"), plazas, duracionDe(meses), cursos, notaMinima, leerIdiomas(bloque), nil)
+	destino, errDestino := newDestino(dato("institucion"), plazas, duracionDe(meses), cursos, notaMinima, leerIdiomas(bloque), nil)
 	return numeroOrden, destino, errors.Join(errNumeroOrden, errPlazas, errMeses, errNotaMinima, errCursos, errDestino)
 }
 
