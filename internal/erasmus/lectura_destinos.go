@@ -52,13 +52,21 @@ func leerDestino(bloque string) (int, Destino, error) {
 		return 0, Destino{}, &DestinoIlegibleError{Texto: strings.SplitN(bloque, "\n", 2)[0]}
 	}
 	dato := func(nombre string) string { return linea[lineaDestino.SubexpIndex(nombre)] }
-	numeroOrden, errNumeroOrden := strconv.Atoi(dato("numeroOrden"))
+	numeroOrden, errNumeroOrden := leerNumeroOrden(dato("numeroOrden"))
 	plazas, errPlazas := strconv.Atoi(dato("plazas"))
 	meses, errMeses := strconv.Atoi(dato("meses"))
 	notaMinima, errNotaMinima := leerNotaMinima(dato("notaMinima"))
 	cursos, errCursos := leerCursos(bloque)
 	destino, errDestino := newDestino(dato("institucion"), plazas, duracionDe(meses), cursos, notaMinima, leerIdiomas(bloque), nil)
 	return numeroOrden, destino, errors.Join(errNumeroOrden, errPlazas, errMeses, errNotaMinima, errCursos, errDestino)
+}
+
+func leerNumeroOrden(texto string) (int, error) {
+	numeroOrden, err := strconv.Atoi(texto)
+	if numeroOrden <= 0 {
+		return numeroOrden, &NumeroOrdenNoPositivoError{NumeroOrden: numeroOrden}
+	}
+	return numeroOrden, err
 }
 
 func leerNotaMinima(texto string) (float64, error) {

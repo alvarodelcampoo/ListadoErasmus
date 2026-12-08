@@ -19,11 +19,6 @@ func NewListadoDestinos(ruta string) (ListadoDestinos, error) {
 	if err != nil {
 		return ListadoDestinos{}, err
 	}
-	for numeroOrden := range destinos {
-		if numeroOrden <= 0 {
-			return ListadoDestinos{}, &NumeroOrdenNoPositivoError{NumeroOrden: numeroOrden}
-		}
-	}
 	return ListadoDestinos{destinos: destinos}, nil
 }
 
