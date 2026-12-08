@@ -17,11 +17,11 @@ La biblioteca de aserciones es la que compara el resultado obtenido con el esper
 
 ### Opciones
 
-Cada opción se ha probado con el mismo test: crear un estudiante con una nota media de 11 y comprobar que NewEstudiante devuelve NotaMediaFueraDeRangoError. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con esa misma comparación 3 veces para calentar y después 30 veces, y da la media.
+Cada opción se ha probado con el mismo test: crear un estudiante con una nota media de 11 y comprobar que NewEstudiante devuelve NotaMediaFueraDeRangoError. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
 
 ![Tiempo de 30 ejecuciones de go test con cada opción](../images/Captura_aserciones.png)
 
-- **Paquete estándar [testing](https://pkg.go.dev/testing):** no tiene aserciones, el error se comprueba con errors.As y el fallo se marca con t.Errorf, escribiendo el mensaje a mano. Tarda 178 ms.
+- **Paquete estándar [testing](https://pkg.go.dev/testing):** no tiene aserciones: el error se comprueba con errors.As y el fallo se marca con t.Errorf, escribiendo el mensaje a mano. Tarda 178 ms.
 - **[go-cmp](https://github.com/google/go-cmp):** compara valores, así que el error se compara con el esperado usando cmp.Diff y el fallo se marca con t.Errorf, escribiendo el mensaje a mano. Tarda 189 ms.
 - **[testify](https://github.com/stretchr/testify):** tiene assert.ErrorAs, que comprueba el tipo de error en una sola llamada. Tarda 274 ms.
 - **[is](https://github.com/matryer/is):** solo tiene is.NoErr, que comprueba que no hay error, pero no cuál es. Tarda 167 ms.
@@ -36,12 +36,12 @@ El framework de tests es el que organiza los tests: los agrupa con un nombre, pa
 
 ### Criterios
 
-1. Si deja lanzar los casos de un test en paralelo, siguiendo la I de FIRST, así se comprueba que ningún caso depende de otro.
+1. Si deja lanzar los casos de un test en paralelo, siguiendo la I de FIRST: así se comprueba que ningún caso depende de otro.
 2. Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST.
 
 ### Opciones
 
-Cada opción se ha probado con el mismo test, el de la nota media fuera de rango, con varios casos como subtests, lanzado en paralelo. Las comprobaciones se hacen con testify en las tres. Para el segundo, el tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
+Cada opción se ha probado con el mismo test, el de la nota media fuera de rango, con varios casos como subtests, lanzado en paralelo. Las comprobaciones se hacen con testify en las tres. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
 
 ![Tiempo de 30 ejecuciones de go test con cada framework](../images/Captura_frameworks.png)
 
@@ -74,4 +74,4 @@ El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), qu
 
 ### Decisión
 
-Usamos `go test ./...`, lanzado con `make test`, porque es el que menos tarda: go test tarda 277 ms frente a los 294 ms de ginkgo.
+Usamos `go test ./...`, lanzado con `make test`, porque es el que menos tarda: 277 ms frente a los 294 ms de ginkgo.
