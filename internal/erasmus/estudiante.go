@@ -7,7 +7,7 @@ type Estudiante struct {
 	niveles   NivelesIdioma
 }
 
-func NewEstudiante(notaMedia float64, niveles NivelesIdioma) (Estudiante, error) {
+func newEstudiante(notaMedia float64, niveles NivelesIdioma) (Estudiante, error) {
 	if !notaEnRango(notaMedia, notaExpedienteMaxima) {
 		return Estudiante{}, &NotaMediaFueraDeRangoError{Nota: notaMedia}
 	}
