@@ -15,6 +15,7 @@ const (
 	numeroOrdenLausanne = 44
 	numeroOrdenLyon     = 70
 	margenNota          = 0.0005
+	miNotaMedia         = 7.5
 )
 
 var aproximado = cmpopts.EquateApprox(0, margenNota)
@@ -60,8 +61,7 @@ func probarIdiomasQuePideCadaDestino(t *testing.T, listado ListadoDestinos) {
 }
 
 func probarNotaEnCadaDestino(t *testing.T, listado ListadoDestinos) {
-	const notaMedia = 7.5
-	notas, err := listado.NotaEnCadaDestino(notaMedia, NivelesIdioma{Ingles: NivelB2})
+	notas, err := listado.NotaEnCadaDestino(miNotaMedia, NivelesIdioma{Ingles: NivelB2})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,10 +69,10 @@ func probarNotaEnCadaDestino(t *testing.T, listado ListadoDestinos) {
 		numeroOrden int
 		esperada    float64
 	}{
-		"en Aachen supero el inglés que pide y me suma":     {numeroOrdenAachen, notaMedia + bonificacionDeNivel[NivelB2]},
-		"en Lausanne tengo justo el inglés y no me suma":    {numeroOrdenLausanne, notaMedia},
-		"en Lyon, que solo pide francés, el inglés me suma": {numeroOrdenLyon, notaMedia + bonificacionDeNivel[NivelB2]},
-		"en Bari no piden ninguno y me suma":                {numeroOrdenBari, notaMedia + bonificacionDeNivel[NivelB2]},
+		"en Aachen supero el inglés que pide y me suma":     {numeroOrdenAachen, miNotaMedia + bonificacionDeNivel[NivelB2]},
+		"en Lausanne tengo justo el inglés y no me suma":    {numeroOrdenLausanne, miNotaMedia},
+		"en Lyon, que solo pide francés, el inglés me suma": {numeroOrdenLyon, miNotaMedia + bonificacionDeNivel[NivelB2]},
+		"en Bari no piden ninguno y me suma":                {numeroOrdenBari, miNotaMedia + bonificacionDeNivel[NivelB2]},
 	}
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
@@ -103,9 +103,9 @@ func probarNotaMediaFueraDeRango(t *testing.T, listado ListadoDestinos) {
 
 func probarBonificacionVariosIdiomas(t *testing.T, listado ListadoDestinos) {
 	casos := map[string]struct {
-		mios        NivelesIdioma
-		numeroOrden int
-		esperada    float64
+		mios         NivelesIdioma
+		numeroOrden  int
+		bonificacion float64
 	}{
 		"si cumplo los dos y supero los dos suma los dos": {NivelesIdioma{Frances: NivelB2, Ingles: NivelC1}, numeroOrdenLausanne, bonificacionDeNivel[NivelB2] + bonificacionDeNivel[NivelC1]},
 		"si cumplo los dos y supero uno solo suma ese":    {NivelesIdioma{Frances: NivelB1, Ingles: NivelC1}, numeroOrdenLausanne, bonificacionDeNivel[NivelC1]},
@@ -118,9 +118,12 @@ func probarBonificacionVariosIdiomas(t *testing.T, listado ListadoDestinos) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			pedidos := listado.destinos[caso.numeroOrden].idiomas
-			if diff := cmp.Diff(caso.esperada, caso.mios.bonificacionTotalSobre(pedidos), aproximado); diff != "" {
-				t.Errorf("bonificación (-esperada +obtenida):\n%s", diff)
+			notas, err := listado.NotaEnCadaDestino(miNotaMedia, caso.mios)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if diff := cmp.Diff(miNotaMedia+caso.bonificacion, notas[caso.numeroOrden], aproximado); diff != "" {
+				t.Errorf("nota (-esperada +obtenida):\n%s", diff)
 			}
 		})
 	}
