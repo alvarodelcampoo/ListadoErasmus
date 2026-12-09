@@ -28,3 +28,11 @@ func TestBonificacionSobre(t *testing.T) {
 		})
 	}
 }
+
+func TestBonificacionDeNivel(t *testing.T) {
+	t.Parallel()
+	bonificacionEsperada := map[NivelIdioma]float64{NivelB1: 0.5, NivelB2: 1, NivelC1: 1.5, NivelC2: 2}
+	if diff := cmp.Diff(bonificacionEsperada, bonificacionDeNivel); diff != "" {
+		t.Errorf("bonificación de cada nivel (-esperada +obtenida):\n%s", diff)
+	}
+}
