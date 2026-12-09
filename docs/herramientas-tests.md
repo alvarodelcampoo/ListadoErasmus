@@ -47,19 +47,19 @@ El framework de tests es el que organiza los tests: los agrupa con un nombre, pa
 
 ### Opciones
 
-Cada opción se ha probado con el mismo test, el de la nota media fuera de rango, con varios casos como subtests, lanzado en paralelo. Las comprobaciones se hacen con is en las tres. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
+Con los tres he hecho el mismo test, el de la nota con decimales, con tres casos de la adjudicación como subtests (6,533 + 2, 6,592 + 1,5 y 6,847 + 1,5), y en los tres se comprueba con go-cmp. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces.
 
 ![Tiempo de 30 ejecuciones de go test con cada framework](../images/Captura_frameworks.png)
 
-- **Paquete estándar [testing](https://pkg.go.dev/testing):** cada caso va en un t.Run, que se lanza en paralelo con t.Parallel(). Tarda 182 ms.
-- **[Ginkgo](https://github.com/onsi/ginkgo):** lanza los casos en paralelo con `ginkgo -p`. Tarda 374 ms.
-- **[GoConvey](https://github.com/smartystreets/goconvey):** no lo permite: si se intenta lanzar los casos en paralelo, el test falla. Tarda 200 ms.
+- **Paquete estándar [testing](https://pkg.go.dev/testing):** cada caso va en un t.Run, que se lanza en paralelo con t.Parallel(). Tarda 183,7 ms.
+- **[Ginkgo](https://github.com/onsi/ginkgo):** lanza los casos en paralelo con `ginkgo -p`. Tarda 390,2 ms.
+- **[GoConvey](https://github.com/smartystreets/goconvey):** no lo permite: si se intenta lanzar los casos en paralelo, el test falla. Tarda 208,0 ms.
 
 ### Decisión
 
-testing y Ginkgo permiten lanzar los casos en paralelo y GoConvey no, así que decide el tiempo: testing tarda 182 ms frente a los 374 ms de Ginkgo. Usamos el paquete estándar testing.
+testing y Ginkgo dejan lanzar los casos en paralelo y GoConvey no, así que decide el tiempo: testing tarda 183,7 ms frente a los 390,2 ms de Ginkgo, más del doble. Usamos el paquete estándar testing.
 
-Dentro de cada `t.Run`, las comprobaciones se hacen con is, la biblioteca de aserciones elegida, creándola con el `t` del subtest: `is.New(t).Equal(obtenido, esperado)`.
+Dentro de cada `t.Run`, se comprueba con go-cmp: `if diff := cmp.Diff(esperado, obtenido); diff != "" { t.Error(diff) }`.
 
 ## Test runner
 
