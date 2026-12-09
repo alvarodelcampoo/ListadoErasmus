@@ -67,17 +67,22 @@ El test runner es la orden que busca los tests del repositorio, los compila, los
 
 ### Criterios
 
-Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST.
+1. Que solo vuelva a pasar los tests si ha cambiado algo, el código o el listado de destinos, que cambia cada curso. Si no ha cambiado nada, pasarlos otra vez es perder el tiempo.
+2. Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST.
 
 ### Opciones
 
-El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza cada orden 3 veces para calentar y después 30 veces, y da la media. Además, cada opción se ha lanzado con los fuentes sin permiso de escritura (`chmod -R a-w`), porque en el objetivo 5 no se podrá escribir en el directorio de los fuentes.
+Para el primero he lanzado los dos, dos veces seguidas sin cambiar nada. Con go test he hecho una tercera después de cambiar el listado.
+
+![go test y ginkgo lanzados dos veces sin cambiar nada](../images/Captura_runner_incremental.png)
+
+El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine),  con -count=1 para que go test no use lo guardado, que lanza cada orden 3 veces para calentar y después 30 veces, y da la media. Además, cada opción se ha lanzado con los fuentes sin permiso de escritura (`chmod -R a-w`), porque en el objetivo 5 no se podrá escribir en el directorio de los fuentes.
 
 ![Tiempo de 30 ejecuciones de los tests con cada test runner](../images/Captura_runners.png)
 
-- **[go test](https://pkg.go.dev/cmd/go#hdr-Test_packages):** la orden que trae Go. Con `go test ./...` busca los tests de todos los paquetes, los compila y los ejecuta. Lo que compila lo guarda en la caché de Go, fuera del repositorio, así que funciona con los fuentes sin permiso de escritura. Tarda 277 ms.
-- **[ginkgo](https://github.com/onsi/ginkgo):** la orden de Ginkgo, que también lanza los tests escritos con `testing`. Deja el binario de los tests en el directorio del paquete, así que con los fuentes sin permiso de escritura solo funciona si se le indica otro sitio con `-o`. Tarda 294 ms.
+- **[go test](https://pkg.go.dev/cmd/go#hdr-Test_packages):** viene con Go. La segunda vez pone `(cached)` y no pasa nada, y cuando cambio el listado los vuelve a pasar. Cumple. Funciona sin permiso de escritura y tarda 277 ms.
+- **[ginkgo](https://github.com/onsi/ginkgo):** es el de Ginkgo, y también sirve para tests hechos con `testing`. Los pasa enteros cada vez, aunque no haya cambiado nada. No cumple. Sin permiso de escritura solo funciona si le pones `-o`, y tarda 294 ms.
 
 ### Decisión
 
-Usamos `go test ./...`, lanzado con `make test`, porque es el que menos tarda: 277 ms frente a los 294 ms de ginkgo.
+Solo go test se salta los tests cuando no ha cambiado nada, así que no hace falta mirar el tiempo. Me quedo con `go test ./...`, que lanzo con `make test`.
