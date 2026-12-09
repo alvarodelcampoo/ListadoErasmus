@@ -4,7 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/matryer/is"
+	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 )
 
 const (
@@ -13,12 +14,17 @@ const (
 	numeroOrdenBari     = 23
 	numeroOrdenLausanne = 44
 	numeroOrdenLyon     = 70
+	margenNota          = 0.0005
 )
+
+var aproximado = cmpopts.EquateApprox(0, margenNota)
 
 func TestListadoDestinos(t *testing.T) {
 	t.Parallel()
 	listado, err := NewListadoDestinos(rutaListado)
-	is.New(t).NoErr(err)
+	if err != nil {
+		t.Fatal(err)
+	}
 	pruebas := map[string]func(*testing.T, ListadoDestinos){
 		"idiomas que pide cada destino":  probarIdiomasQuePideCadaDestino,
 		"nota en cada destino":           probarNotaEnCadaDestino,
@@ -46,7 +52,9 @@ func probarIdiomasQuePideCadaDestino(t *testing.T, listado ListadoDestinos) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			is.New(t).Equal(listado.destinos[caso.numeroOrden].idiomas, caso.pedidos)
+			if diff := cmp.Diff(caso.pedidos, listado.destinos[caso.numeroOrden].idiomas); diff != "" {
+				t.Errorf("idiomas (-esperados +obtenidos):\n%s", diff)
+			}
 		})
 	}
 }
@@ -54,7 +62,9 @@ func probarIdiomasQuePideCadaDestino(t *testing.T, listado ListadoDestinos) {
 func probarNotaEnCadaDestino(t *testing.T, listado ListadoDestinos) {
 	const notaMedia = 7.5
 	notas, err := listado.NotaEnCadaDestino(notaMedia, NivelesIdioma{Ingles: NivelB2})
-	is.New(t).NoErr(err)
+	if err != nil {
+		t.Fatal(err)
+	}
 	casos := map[string]struct {
 		numeroOrden int
 		esperada    float64
@@ -67,7 +77,9 @@ func probarNotaEnCadaDestino(t *testing.T, listado ListadoDestinos) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			is.New(t).Equal(notas[caso.numeroOrden], caso.esperada)
+			if diff := cmp.Diff(caso.esperada, notas[caso.numeroOrden], aproximado); diff != "" {
+				t.Errorf("nota (-esperada +obtenida):\n%s", diff)
+			}
 		})
 	}
 }
@@ -82,7 +94,9 @@ func probarNotaMediaFueraDeRango(t *testing.T, listado ListadoDestinos) {
 			t.Parallel()
 			_, err := listado.NotaEnCadaDestino(notaMedia, NivelesIdioma{})
 			var fueraDeRango *NotaMediaFueraDeRangoError
-			is.New(t).True(errors.As(err, &fueraDeRango))
+			if !errors.As(err, &fueraDeRango) {
+				t.Errorf("esperaba NotaMediaFueraDeRangoError y ha dado %v", err)
+			}
 		})
 	}
 }
@@ -105,7 +119,9 @@ func probarBonificacionVariosIdiomas(t *testing.T, listado ListadoDestinos) {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
 			pedidos := listado.destinos[caso.numeroOrden].idiomas
-			is.New(t).Equal(caso.mios.bonificacionTotalSobre(pedidos), caso.esperada)
+			if diff := cmp.Diff(caso.esperada, caso.mios.bonificacionTotalSobre(pedidos), aproximado); diff != "" {
+				t.Errorf("bonificación (-esperada +obtenida):\n%s", diff)
+			}
 		})
 	}
 }

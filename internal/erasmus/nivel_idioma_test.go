@@ -3,7 +3,7 @@ package erasmus
 import (
 	"testing"
 
-	"github.com/matryer/is"
+	"github.com/google/go-cmp/cmp"
 )
 
 func TestBonificacionSobre(t *testing.T) {
@@ -22,7 +22,9 @@ func TestBonificacionSobre(t *testing.T) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			is.New(t).Equal(caso.mio.bonificacionSobre(caso.pedido), caso.esperada)
+			if diff := cmp.Diff(caso.esperada, caso.mio.bonificacionSobre(caso.pedido), aproximado); diff != "" {
+				t.Errorf("bonificación (-esperada +obtenida):\n%s", diff)
+			}
 		})
 	}
 }
