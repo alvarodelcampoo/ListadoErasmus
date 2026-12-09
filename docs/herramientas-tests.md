@@ -2,7 +2,7 @@
 
 ## Criterios de búsqueda
 
-Se han buscado herramientas para Go. Para cada nivel, biblioteca de aserciones, framework de tests y test runner, se ha buscado por separado, partiendo de lo que trae el propio lenguaje en su documentación oficial ([testing](https://pkg.go.dev/testing)) y añadiendo las alternativas más conocidas del apartado de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing), una lista revisada de herramientas de Go.
+Se han buscado herramientas para Go. Para cada nivel, biblioteca de aserciones, framework de tests y test runner, se ha buscado por separado, partiendo de lo que trae el propio lenguaje en su documentación oficial ([testing](https://pkg.go.dev/testing)). En el framework y el runner se han añadido las alternativas más conocidas del apartado de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing), una lista revisada de herramientas de Go. En la biblioteca de aserciones, las más usadas según [pkg.go.dev](https://pkg.go.dev).
 
 En cada nivel, los criterios están ordenados por importancia: se aplica el primero y, solo entre las opciones que empaten en él, el siguiente. El tiempo va siempre al final, porque solo importa entre opciones que hacen lo mismo.
 
@@ -12,22 +12,29 @@ La biblioteca de aserciones es la que compara el resultado obtenido con el esper
 
 ### Criterios
 
-Lo que añade al tiempo de cada ejecución de `make test`, siguiendo la F de FIRST.
+1. Que pueda comparar la nota con un margen sin tener que programarlo yo, y que valga también para el mapa con las notas de todos los destinos. La nota en cada destino es la nota media, que tiene tres decimales, más lo que suma el idioma, y en Go esa suma no siempre sale exacta. Por ejemplo, el estudiante 012 de la adjudicación tiene un 6,533 y le suman 2, así que su nota es 8,533, pero Go da 8.533000000000001. Si el test espera 8,533 falla, aunque el código esté bien.
+2. Lo que tarda cada vez que hago `make test` (la F de FIRST). Si dos tardan casi lo mismo, miro si la diferencia es mayor que lo que varía la media de las 30 veces; si no, empatan.
 
 ### Opciones
 
-Cada opción se ha probado con el mismo test: comprobar que con una nota media de 11 se devuelve NotaMediaFueraDeRangoError. El tiempo se ha medido con [hyperfine](https://github.com/sharkdp/hyperfine), que lanza `go test -count=1` con ese test 3 veces para calentar y después 30 veces, y da la media.
+He cogido las cinco más usadas según los módulos que las importan en [pkg.go.dev](https://pkg.go.dev): testify, go-cmp, gotest.tools, quicktest e is, y también he probado a no usar ninguna. Con todas he hecho el mismo test, el del 6,533 con un C2 que tiene que dar 8,533, con un margen de media milésima.
+
+![Test de la nota con decimales con cada opción](../images/Captura_margen.png)
+
+El tiempo lo he medido con [hyperfine](https://github.com/sharkdp/hyperfine) solo en las que pasan el test: 3 veces para calentar y luego 30.
 
 ![Tiempo de 30 ejecuciones de go test con cada opción](../images/Captura_aserciones.png)
 
-- **Sin biblioteca, con el paquete estándar [testing](https://pkg.go.dev/testing):** testing no tiene aserciones, así que el error se comprueba con errors.As dentro de un if y el fallo se marca con t.Errorf. Tarda 178 ms.
-- **[go-cmp](https://github.com/google/go-cmp):** compara valores con cmp.Diff y el fallo se marca con t.Errorf. Tarda 189 ms.
-- **[testify](https://github.com/stretchr/testify):** comprueba el error con assert.ErrorAs. Tarda 274 ms.
-- **[is](https://github.com/matryer/is):** comprueba el error con is.True(errors.As(...)). Tarda 167 ms.
+- **Sin biblioteca ([testing](https://pkg.go.dev/testing)):** no tiene nada para comparar con margen. Tendría que hacerlo yo con math.Abs, y luego otra vez para recorrer el mapa, así que no cumple.
+- **[is](https://github.com/matryer/is):** is.Equal solo mira si son exactamente iguales, por eso el test falla. No cumple.
+- **[go-cmp](https://github.com/google/go-cmp):** cmp.Diff con cmpopts.EquateApprox, que también sirve para mapas. Cumple y tarda 278,7 ms.
+- **[testify](https://github.com/stretchr/testify):** tiene assert.InDelta, y para mapas assert.InDeltaMapValues. Cumple, pero es la más lenta: 397,9 ms.
+- **[gotest.tools](https://github.com/gotestyourself/gotest.tools):** assert.DeepEqual con el EquateApprox de go-cmp. Cumple, 299,1 ms.
+- **[quicktest](https://github.com/frankban/quicktest):** qt.CmpEquals, también con el EquateApprox de go-cmp. Cumple, 294,2 ms.
 
 ### Decisión
 
-Usamos is porque es la que menos tarda: 167 ms, frente a los 178 ms sin biblioteca, los 189 ms de go-cmp y los 274 ms de testify.
+Las que pueden comparar con margen sin programarlo yo son testify, go-cmp, gotest.tools y quicktest. De ellas, la más rápida es go-cmp, con 278,7 ms, 15 ms menos que la siguiente, quicktest. Como la media de 30 veces solo varía unos 3 ms, esa diferencia es real y no un empate. Me quedo con go-cmp.
 
 ## Framework de tests
 
