@@ -1,16 +1,13 @@
-FROM jitesoft/go:latest
+FROM dhi.io/golang:1-dev
 
-RUN apk add --no-cache make \
-    && adduser -D pruebas
+USER nonroot
 
-USER pruebas
+ENV GOPATH=/home/nonroot/gopath
 
-ENV GOPATH=/home/pruebas/gopath
-
-RUN --mount=type=bind,source=go.mod,target=/home/pruebas/proyecto/go.mod \
-    --mount=type=bind,source=go.sum,target=/home/pruebas/proyecto/go.sum \
-    --mount=type=bind,source=Makefile,target=/home/pruebas/proyecto/Makefile \
-    make -C /home/pruebas/proyecto installdeps
+RUN --mount=type=bind,source=go.mod,target=/home/nonroot/proyecto/go.mod \
+    --mount=type=bind,source=go.sum,target=/home/nonroot/proyecto/go.sum \
+    --mount=type=bind,source=Makefile,target=/home/nonroot/proyecto/Makefile \
+    make -C /home/nonroot/proyecto installdeps
 
 ENV GOCACHE=/tmp/cache
 
