@@ -43,10 +43,36 @@ De las que traen Go y se han actualizado el último mes, quedan estas:
 
 El 13 de diciembre la última versión de Go es la 1.27.5. Lo he comprobado lanzando `go version` en cada imagen con `docker run --rm --entrypoint go <imagen> version`.
 
-La tienen golang, openeuler/go y jitesoft/go y la Docker Hardened Image de golang, con su etiqueta `1`, que sigue a la última versión de Go. Se quedan fuera: 
+La tienen golang, openeuler/go, jitesoft/go y la Docker Hardened Image de golang, con su etiqueta `1`, que sigue a la última versión de Go. Se quedan fuera: 
 
 - alpinelinux/golang, que trae la 1.27.4; lehighlts/go, que trae la 1.26.6, y okteto/golang, que trae la 1.26.5
 - cimg/go, ubuntu/go y antrea/golang, porque solo tienen etiquetas con el número de versión.
 - cleanstart/go y paketobuildpacks/go, porque no tienen la orden `go`.
 
-En alpine, debia y ubuntu instalo yo la última versión de Go, así que pasan el criterio.
+En alpine, debian y ubuntu instalo yo la última versión de Go, así que pasan el criterio.
+
+### Pruebas
+
+Para cada candidata que pasa el criterio 1 he hecho un Dockerfile que pasa los tests con `docker run -u 1001 -t -v $(pwd):/app/test`, como se van a lanzar:
+
+- alpine: [d1d92dc](https://github.com/alvarodelcampoo/ListadoErasmus/commit/d1d92dc), con las dependencias en su propia carpeta desde [aa47601](https://github.com/alvarodelcampoo/ListadoErasmus/commit/aa47601).
+- debian: [7169c0d](https://github.com/alvarodelcampoo/ListadoErasmus/commit/7169c0d).
+- ubuntu: [a397a11](https://github.com/alvarodelcampoo/ListadoErasmus/commit/a397a11).
+- golang: [fe382a2](https://github.com/alvarodelcampoo/ListadoErasmus/commit/fe382a2).
+- openeuler/go: [dd1124d](https://github.com/alvarodelcampoo/ListadoErasmus/commit/dd1124d).
+- jitesoft/go: [2e4355f](https://github.com/alvarodelcampoo/ListadoErasmus/commit/2e4355f).
+- Docker Hardened Image: [7a428a5](https://github.com/alvarodelcampoo/ListadoErasmus/commit/7a428a5). Su etiqueta `1` no trae make ni forma de instalarlo, así que uso `1-dev`, que también sigue a la última versión de Go y sí lo trae.
+
+### Criterio 2: el tamaño
+
+Lo mido con la columna `DISK USAGE` de `docker images`, porque `CONTENT SIZE` sale a 0 en las imágenes que construyo yo.
+
+![Tamaño de cada imagen](../images/Captura_tamanos.png)
+
+- alpine: 254 MB
+- jitesoft/go: 279 MB
+- ubuntu: 366 MB
+- debian: 392 MB
+- Docker Hardened Image: 614 MB
+- openeuler/go: 895 MB
+- golang: 904 MB
