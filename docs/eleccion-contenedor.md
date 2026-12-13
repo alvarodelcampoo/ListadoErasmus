@@ -21,3 +21,20 @@ De lo que sale, solo pruebo las que se han actualizado en el último mes, porque
 
 No uso el tiempo que tarda en construirse, porque se construye una vez y se usa muchas.
 
+### Candidatas
+
+He buscado en Docker Hub el 13 de diciembre. Al buscar go también salen programas hechos en Go, como caddy, krakend o gotenberg, pero no traen la orden `go`, así que no sirven para pasar los tests y no los cuento.
+
+![Búsqueda de golang en Docker Hub](../images/Captura_busqueda_golang.png)
+
+![Búsqueda de go en Docker Hub](../images/Captura_busqueda_go.png)
+
+Solo cuento las que salen en la primera página de resultados, que es lo que se ve en las capturas.
+
+De las que traen Go y se han actualizado el último mes, quedan estas:
+
+- **Oficial:** golang. Al buscar "golang" sale también la versión Docker Hardened Image de golang, que es otro tipo de imagen de confianza de Docker, así que también la pruebo.
+- **Empresas verificadas:** okteto/golang, cimg/go de CircleCI, ubuntu/go de Canonical y cleanstart/go. Se quedan fuera circleci/golang y rancher/golang, que no se actualizan desde hace 5 años, y rootpublic/golang, desde hace 1 año.
+- **Proyectos de software libre:** alpinelinux/golang, de los propios de Alpine, antrea/golang, openeuler/go, lehighlts/go y paketobuildpacks/go. Se quedan fuera corpusops/golang y goharbor/golang, que no se actualizan desde hace 2 años, y stagex/go, también desde hace 2 años.
+- **De cualquier usuario:** solo jitesoft/go se ha actualizado este mes. Se quedan fuera jetbrainsinfra/golang (8 años), pivotalcfreleng/golang (4 años, y además dice que está obsoleta), iron/go (1 año), nmiyake/go (8 años) y appsvc/go (9 años).
+- **Sistemas operativos donde instalo Go yo:** alpine, debian y ubuntu. Fedora se queda fuera porque su última actualización es del 2 de noviembre.
