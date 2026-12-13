@@ -1,6 +1,8 @@
-FROM golang:latest
+FROM openeuler/go:latest
 
-RUN useradd pruebas
+RUN dnf install -y make shadow \
+    && dnf clean all \
+    && useradd pruebas
 
 USER pruebas
 
