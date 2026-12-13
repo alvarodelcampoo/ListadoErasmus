@@ -38,3 +38,15 @@ De las que traen Go y se han actualizado el último mes, quedan estas:
 - **Proyectos de software libre:** alpinelinux/golang, de los propios de Alpine, antrea/golang, openeuler/go, lehighlts/go y paketobuildpacks/go. Se quedan fuera corpusops/golang y goharbor/golang, que no se actualizan desde hace 2 años, y stagex/go, también desde hace 2 años.
 - **De cualquier usuario:** solo jitesoft/go se ha actualizado este mes. Se quedan fuera jetbrainsinfra/golang (8 años), pivotalcfreleng/golang (4 años, y además dice que está obsoleta), iron/go (1 año), nmiyake/go (8 años) y appsvc/go (9 años).
 - **Sistemas operativos donde instalo Go yo:** alpine, debian y ubuntu. Fedora se queda fuera porque su última actualización es del 2 de noviembre.
+
+### Criterio 1: la última versión de Go
+
+El 13 de diciembre la última versión de Go es la 1.27.5. Lo he comprobado lanzando `go version` en cada imagen con `docker run --rm --entrypoint go <imagen> version`.
+
+La tienen golang, openeuler/go y jitesoft/go y la Docker Hardened Image de golang, con su etiqueta `1`, que sigue a la última versión de Go. Se quedan fuera: 
+
+- alpinelinux/golang, que trae la 1.27.4; lehighlts/go, que trae la 1.26.6, y okteto/golang, que trae la 1.26.5
+- cimg/go, ubuntu/go y antrea/golang, porque solo tienen etiquetas con el número de versión.
+- cleanstart/go y paketobuildpacks/go, porque no tienen la orden `go`.
+
+En alpine, debia y ubuntu instalo yo la última versión de Go, así que pasan el criterio.
