@@ -1,9 +1,12 @@
-FROM alpine:latest
+FROM debian:latest
 
-SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-RUN apk add --no-cache make \
-    && adduser -D pruebas
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends make wget ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m pruebas \
+    && chmod 755 /home/pruebas
 
 USER pruebas
 
