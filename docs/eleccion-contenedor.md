@@ -76,3 +76,7 @@ Lo mido con la columna `DISK USAGE` de `docker images`, porque `CONTENT SIZE` sa
 - Docker Hardened Image: 614 MB
 - openeuler/go: 895 MB
 - golang: 904 MB
+
+### Elección
+
+Me quedo con alpine, instalando yo Go y make, porque es la que menos ocupa. La siguiente, jitesoft/go, ocupa 25 MB más, así que no hay empate y no hace falta mirar el tiempo de los tests.
