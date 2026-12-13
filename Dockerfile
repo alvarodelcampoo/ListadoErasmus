@@ -8,7 +8,7 @@ RUN apk add --no-cache make \
 USER pruebas
 
 ENV PATH=/home/pruebas/go/bin:$PATH \
-    GOMODCACHE=/home/pruebas/modulos
+    GOPATH=/home/pruebas/gopath
 
 RUN wget -qO- "https://go.dev/dl/$(wget -qO- 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz" \
     | tar -xz -C /home/pruebas
