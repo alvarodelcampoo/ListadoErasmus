@@ -17,9 +17,8 @@ De lo que sale, solo pruebo las que se han actualizado en el último mes, porque
 
 1. Que tenga la última versión de Go, o que se pueda instalar sin escribir el número de versión a mano. La imagen es para comprobar que el proyecto funciona con la última versión del lenguaje. Además, el go.mod pide la 1.26.10, y si la imagen trae una más vieja, Go intenta descargar otra cada vez que pasan los tests. Lo compruebo con `go version` dentro del contenedor. Por lo mismo, uso la etiqueta de la última versión de la imagen base (por ejemplo `alpine:latest`), sin poner la versión.
 2. El tamaño de la imagen ya terminada, con Go, make y las dependencias. La imagen se descarga cada vez que se pasan los tests en un sitio nuevo, así que cuanto menos ocupe, mejor. No mido la imagen base vacía, porque a unas tengo que instalarles Go y a otras no. Lo mido con `docker images`.
-3. Si dos imágenes ocupan casi lo mismo, me quedo con la que pase antes `make test`, medido con hyperfine lanzando el contenedor.
 
-No uso el tiempo que tarda en construirse, porque se construye una vez y se usa muchas.
+No uso el tiempo que tarda en construirse, porque se construye una vez y se usa muchas. Tampoco uso lo que tardan los tests, porque en todas se compila con el mismo Go y tardan lo mismo.
 
 ### Candidatas
 
@@ -79,4 +78,4 @@ Lo mido con la columna `DISK USAGE` de `docker images`, porque `CONTENT SIZE` sa
 
 ### Elección
 
-Me quedo con alpine, instalando yo Go y make, porque es la que menos ocupa. La siguiente, jitesoft/go, ocupa 25 MB más, así que no hay empate y no hace falta mirar el tiempo de los tests.
+Me quedo con alpine, instalando yo Go y make, porque es la que menos ocupa. La siguiente, jitesoft/go, ocupa 25 MB más.
