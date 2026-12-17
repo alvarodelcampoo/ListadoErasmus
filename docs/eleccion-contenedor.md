@@ -16,7 +16,7 @@ De lo que sale, solo pruebo las que se han actualizado en el último mes, porque
 ### Criterios
 
 1. Que tenga la última versión de Go, o que se pueda instalar sin escribir el número de versión a mano. La imagen es para comprobar que el proyecto funciona con la última versión del lenguaje. Además, el go.mod pide la 1.26.10, y si la imagen trae una más vieja, Go intenta descargar otra cada vez que pasan los tests. Lo compruebo con `go version` dentro del contenedor. Por lo mismo, uso la etiqueta de la última versión de la imagen base (por ejemplo `alpine:latest`), sin poner la versión.
-2. El tamaño de la imagen ya terminada, con Go, make y las dependencias. La imagen se descarga cada vez que se pasan los tests en un sitio nuevo, así que cuanto menos ocupe, mejor. No mido la imagen base vacía, porque a unas tengo que instalarles Go y a otras no. Lo mido con `docker images`.
+2. El tamaño de la imagen ya terminada, con Go, make y las dependencias. La imagen se descarga cada vez que se pasan los tests en un sitio nuevo, así que cuanto menos ocupe, mejor. No mido la imagen base vacía, porque a unas tengo que instalarles Go y a otras no. Lo mido comprimida que es lo que se descarga.
 
 No uso el tiempo que tarda en construirse, porque se construye una vez y se usa muchas. Tampoco uso lo que tardan los tests, porque en todas se compila con el mismo Go y tardan lo mismo.
 
@@ -64,18 +64,10 @@ Para cada candidata que pasa el criterio 1 he hecho un Dockerfile que pasa los t
 
 ### Criterio 2: el tamaño
 
-Lo mido con la columna `DISK USAGE` de `docker images`, porque `CONTENT SIZE` sale a 0 en las imágenes que construyo yo.
+Mido el tamaño comprimido, que es lo que se baja de Docker Hub. La columna `CONTENT SIZE` de `docker images` sale a 0 en las imágenes que construyo yo, así que construyo cada una con el Dockerfile de su commit y la mido comprimida con `docker save <imagen> | gzip | wc -c`, porque las capas se guardan con gzip en Docker Hub.
 
-![Tamaño de cada imagen](../images/Captura_tamanos.png)
-
-- alpine: 254 MB
-- jitesoft/go: 279 MB
-- ubuntu: 366 MB
-- debian: 392 MB
-- Docker Hardened Image: 614 MB
-- openeuler/go: 895 MB
-- golang: 904 MB
+![Tamaño comprimido de cada imagen](../images/Captura_tamanos.png)
 
 ### Elección
 
-Me quedo con alpine, instalando yo Go y make, porque es la que menos ocupa. La siguiente, jitesoft/go, ocupa 25 MB más.
+Me quedo con alpine, instalando yo Go y make, porque es la que menos ocupa. La siguiente, jitesoft/go, ocupa 14,8 MB más.
