@@ -1,23 +1,17 @@
-FROM alpine:latest
+FROM alpinelinux/golang:latest
 
-SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
+USER root
 
-RUN apk add --no-cache make \
-    && adduser -D pruebas
+RUN apk add --no-cache make
 
-USER pruebas
+USER build
 
-ENV PATH=/home/pruebas/go/bin:$PATH \
-    GOPATH=/home/pruebas/gopath
+ENV GOPATH=/home/build/gopath
 
-RUN wget -qO- "https://go.dev/dl/$(wget -qO- 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz" \
-    | tar -xz -C /home/pruebas \
-    && rm -rf /home/pruebas/go/test /home/pruebas/go/api /home/pruebas/go/doc
-
-RUN --mount=type=bind,source=go.mod,target=/home/pruebas/proyecto/go.mod \
-    --mount=type=bind,source=go.sum,target=/home/pruebas/proyecto/go.sum \
-    --mount=type=bind,source=Makefile,target=/home/pruebas/proyecto/Makefile \
-    make -C /home/pruebas/proyecto installdeps
+RUN --mount=type=bind,source=go.mod,target=/home/build/proyecto/go.mod \
+    --mount=type=bind,source=go.sum,target=/home/build/proyecto/go.sum \
+    --mount=type=bind,source=Makefile,target=/home/build/proyecto/Makefile \
+    make -C /home/build/proyecto installdeps
 
 ENV GOCACHE=/tmp/cache
 
