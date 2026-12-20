@@ -1,24 +1,21 @@
 # Contenedor para los tests
 
-El contenedor sirve para que cualquiera pueda pasar los tests sin tener que instalar Go ni make en su ordenador (#59). Se lanza con `docker run -u 1001 -t -v $(pwd):/app/test`, con un usuario que no es el mío y con la carpeta del proyecto sin permiso de escritura.
-
 ## Imagen base
 
-### Cómo busco las imágenes
+Busco imágenes que ya traigan Go y sistemas operativos donde lo instalo yo.
 
-Busco en Docker Hub, porque es de donde se va a descargar la imagen para pasar los tests y donde la voy a publicar. Miro dos tipos de imagen:
+### Requisitos
 
-1. Las que ya traen Go. Busco "golang" y "go" y miro las oficiales, las de empresas verificadas y las de proyectos de software libre. También miro las que ha subido cualquier usuario, ordenadas por descargas, porque alguna puede estar hecha solo para pasar tests de Go.
-2. Las de un sistema operativo sin Go, donde lo instalo yo. Busco las oficiales de los sistemas operativos más usados como base: Alpine, Debian, Ubuntu y Fedora. Pruebo al menos una con glibc (Debian o Ubuntu) y una con musl (Alpine), porque son las dos bibliotecas del sistema que se usan en las imágenes.
+Solo son candidatas las que cumplen los tres:
 
-De lo que sale, solo pruebo las que se han actualizado en el último mes, porque una imagen que no se actualiza no va a tener la última versión de Go ni los arreglos de seguridad.
+1. Tener Go 1.26.10 o superior, que es la versión mínima que pone el `go.mod`. Con una más vieja, los tests no pasan o Go tiene que descargar otra versión cada vez. En los sistemas operativos instalo yo la última.
+2. Tener una etiqueta que siga las versiones nuevas sin cambiar el `Dockerfile` (como `latest`), para recoger parches y actualizaciones en cada construcción.
+3. Tener soporte activo, es decir, no haber llegado a su fin de vida (EOL) según el soporte oficial o [endoflife.date](https://endoflife.date/), para seguir recibiendo arreglos de seguridad.
 
 ### Criterios
 
-1. Que tenga la última versión de Go, o que se pueda instalar sin escribir el número de versión a mano. La imagen es para comprobar que el proyecto funciona con la última versión del lenguaje. Además, el go.mod pide la 1.26.10, y si la imagen trae una más vieja, Go intenta descargar otra cada vez que pasan los tests. Lo compruebo con `go version` dentro del contenedor. Por lo mismo, uso la etiqueta de la última versión de la imagen base (por ejemplo `alpine:latest`), sin poner la versión.
-2. El tamaño de la imagen ya terminada, con Go, make y las dependencias. La imagen se descarga cada vez que se pasan los tests en un sitio nuevo, así que cuanto menos ocupe, mejor. No mido la imagen base vacía, porque a unas tengo que instalarles Go y a otras no. Lo mido comprimida que es lo que se descarga.
-
-No uso el tiempo que tarda en construirse, porque se construye una vez y se usa muchas. Tampoco uso lo que tardan los tests, porque en todas se compila con el mismo Go y tardan lo mismo.
+1. Lo que tardan en pasar los tests, porque la imagen se construye una vez pero se usa muchas. Lo mido con hyperfine lanzando la imagen ya descargada y como se va a usar (arranque incluido).
+2. El tamaño comprimido de la imagen terminada, que es lo que se descarga. Solo lo uso para desempatar con la más rápida; considero empate cuando se solapan los intervalos `media ± desviación` que da hyperfine.
 
 ### Candidatas
 
