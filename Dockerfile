@@ -1,9 +1,13 @@
-FROM registry.access.redhat.com/ubi10/go-toolset:latest
+FROM mcr.microsoft.com/oss/go/microsoft/golang:latest
 
-RUN --mount=type=bind,source=go.mod,target=/opt/app-root/src/proyecto/go.mod \
-    --mount=type=bind,source=go.sum,target=/opt/app-root/src/proyecto/go.sum \
-    --mount=type=bind,source=Makefile,target=/opt/app-root/src/proyecto/Makefile \
-    make -C /opt/app-root/src/proyecto installdeps
+RUN useradd pruebas
+
+USER pruebas
+
+RUN --mount=type=bind,source=go.mod,target=/home/pruebas/proyecto/go.mod \
+    --mount=type=bind,source=go.sum,target=/home/pruebas/proyecto/go.sum \
+    --mount=type=bind,source=Makefile,target=/home/pruebas/proyecto/Makefile \
+    make -C /home/pruebas/proyecto installdeps
 
 ENV GOCACHE=/tmp/cache
 
