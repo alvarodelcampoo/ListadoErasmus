@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/oss/go/microsoft/golang:latest
+FROM quay.io/prometheus/golang-builder:latest
 
 RUN useradd pruebas
 
@@ -12,5 +12,7 @@ RUN --mount=type=bind,source=go.mod,target=/home/pruebas/proyecto/go.mod \
 ENV GOCACHE=/tmp/cache
 
 WORKDIR /app/test
+
+ENTRYPOINT []
 
 CMD ["make", "test"]
