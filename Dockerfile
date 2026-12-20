@@ -1,18 +1,16 @@
-FROM fedora:latest
+FROM alpine:latest
 
-SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
-RUN dnf install -y make \
-    && dnf clean all \
-    && useradd pruebas \
-    && chmod 755 /home/pruebas
+RUN apk add --no-cache make \
+    && adduser -D pruebas
 
 USER pruebas
 
 ENV PATH=/home/pruebas/go/bin:$PATH \
     GOPATH=/home/pruebas/gopath
 
-RUN curl -fsSL "https://go.dev/dl/$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz" \
+RUN wget -qO- "https://go.dev/dl/$(wget -qO- 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz" \
     | tar -xz -C /home/pruebas \
     && rm -rf /home/pruebas/go/test /home/pruebas/go/api /home/pruebas/go/doc
 
