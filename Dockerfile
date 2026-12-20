@@ -1,10 +1,20 @@
-FROM cgr.dev/chainguard/go:latest
+FROM fedora:latest
 
-RUN adduser -D pruebas
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+RUN dnf install -y make \
+    && dnf clean all \
+    && useradd pruebas \
+    && chmod 755 /home/pruebas
 
 USER pruebas
 
-ENV GOPATH=/home/pruebas/gopath
+ENV PATH=/home/pruebas/go/bin:$PATH \
+    GOPATH=/home/pruebas/gopath
+
+RUN curl -fsSL "https://go.dev/dl/$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz" \
+    | tar -xz -C /home/pruebas \
+    && rm -rf /home/pruebas/go/test /home/pruebas/go/api /home/pruebas/go/doc
 
 RUN --mount=type=bind,source=go.mod,target=/home/pruebas/proyecto/go.mod \
     --mount=type=bind,source=go.sum,target=/home/pruebas/proyecto/go.sum \
@@ -14,7 +24,5 @@ RUN --mount=type=bind,source=go.mod,target=/home/pruebas/proyecto/go.mod \
 ENV GOCACHE=/tmp/cache
 
 WORKDIR /app/test
-
-ENTRYPOINT []
 
 CMD ["make", "test"]
