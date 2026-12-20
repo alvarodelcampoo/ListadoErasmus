@@ -19,37 +19,30 @@ Solo son candidatas las que cumplen los tres:
 
 ### Candidatas
 
-He buscado en Docker Hub el 13 de diciembre. Al buscar go también salen programas hechos en Go, como caddy, krakend o gotenberg, pero no traen la orden `go`, así que no sirven para pasar los tests y no los cuento.
+He buscado el 20 de diciembre en Docker Hub, Quay y los registros de Red Hat, Microsoft y Chainguard. Estas son las que cumplen los tres requisitos.
 
-![Búsqueda de golang en Docker Hub](../images/Captura_busqueda_golang.png)
+Imágenes que ya traen Go. Todas tienen la 1.27.5, menos la de Microsoft, que tiene la 1.26.12:
 
-![Búsqueda de go en Docker Hub](../images/Captura_busqueda_go.png)
+- [golang](https://hub.docker.com/_/golang), la oficial de Docker Hub.
+- [Docker Hardened Image de golang](https://hub.docker.com/hardened-images/catalog/dhi/golang), de Docker.
+- [alpinelinux/golang](https://hub.docker.com/r/alpinelinux/golang), de Alpine.
+- [openeuler/go](https://hub.docker.com/r/openeuler/go), de openEuler.
+- [jitesoft/go](https://hub.docker.com/r/jitesoft/go), de Jitesoft.
+- [ubi10/go-toolset](https://catalog.redhat.com/en/software/containers/ubi10/go-toolset/677d3db01d4db033edfda594), de Red Hat.
+- [oss/go/microsoft/golang](https://mcr.microsoft.com/en-us/artifact/mar/oss/go/microsoft/golang), de Microsoft.
+- [prometheus/golang-builder](https://quay.io/repository/prometheus/golang-builder), de Prometheus, en Quay.
+- [chainguard/go](https://images.chainguard.dev/directory/image/go/overview), de Chainguard.
 
-Solo cuento las que salen en la primera página de resultados, que es lo que se ve en las capturas.
+Sistemas operativos donde instalo yo la última versión de Go:
 
-De las que traen Go y se han actualizado el último mes, quedan estas:
-
-- **Oficial:** golang. Al buscar "golang" sale también la versión Docker Hardened Image de golang, que es otro tipo de imagen de confianza de Docker, así que también la pruebo.
-- **Empresas verificadas:** okteto/golang, cimg/go de CircleCI, ubuntu/go de Canonical y cleanstart/go. Se quedan fuera circleci/golang y rancher/golang, que no se actualizan desde hace 5 años, y rootpublic/golang, desde hace 1 año.
-- **Proyectos de software libre:** alpinelinux/golang, de los propios de Alpine, antrea/golang, openeuler/go, lehighlts/go y paketobuildpacks/go. Se quedan fuera corpusops/golang y goharbor/golang, que no se actualizan desde hace 2 años, y stagex/go, también desde hace 2 años.
-- **De cualquier usuario:** solo jitesoft/go se ha actualizado este mes. Se quedan fuera jetbrainsinfra/golang (8 años), pivotalcfreleng/golang (4 años, y además dice que está obsoleta), iron/go (1 año), nmiyake/go (8 años) y appsvc/go (9 años).
-- **Sistemas operativos donde instalo Go yo:** alpine, debian y ubuntu. Fedora se queda fuera porque su última actualización es del 2 de noviembre.
-
-### Criterio 1: la última versión de Go
-
-El 13 de diciembre la última versión de Go es la 1.27.5. Lo he comprobado lanzando `go version` en cada imagen con `docker run --rm --entrypoint go <imagen> version`.
-
-La tienen golang, openeuler/go, jitesoft/go y la Docker Hardened Image de golang, con su etiqueta `1`, que sigue a la última versión de Go. Se quedan fuera: 
-
-- alpinelinux/golang, que trae la 1.27.4; lehighlts/go, que trae la 1.26.6, y okteto/golang, que trae la 1.26.5
-- cimg/go, ubuntu/go y antrea/golang, porque solo tienen etiquetas con el número de versión.
-- cleanstart/go y paketobuildpacks/go, porque no tienen la orden `go`.
-
-En alpine, debian y ubuntu instalo yo la última versión de Go, así que pasan el criterio.
+- [alpine](https://hub.docker.com/_/alpine)
+- [debian](https://hub.docker.com/_/debian)
+- [ubuntu](https://hub.docker.com/_/ubuntu)
+- [fedora](https://hub.docker.com/_/fedora)
 
 ### Pruebas
 
-Para cada candidata que pasa el criterio 1 he hecho un Dockerfile que pasa los tests con `docker run -u 1001 -t -v $(pwd):/app/test`, como se van a lanzar:
+Para cada candidata he hecho un Dockerfile que pasa los tests con `docker run -u 1001 -t -v $(pwd):/app/test`, como se van a lanzar:
 
 - alpine: [d1d92dc](https://github.com/alvarodelcampoo/ListadoErasmus/commit/d1d92dc), con las dependencias en su propia carpeta desde [aa47601](https://github.com/alvarodelcampoo/ListadoErasmus/commit/aa47601).
 - debian: [7169c0d](https://github.com/alvarodelcampoo/ListadoErasmus/commit/7169c0d).
