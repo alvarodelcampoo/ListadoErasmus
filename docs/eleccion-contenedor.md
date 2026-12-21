@@ -51,6 +51,12 @@ Para cada candidata he hecho un Dockerfile que pasa los tests con `docker run -u
 - openeuler/go: [dd1124d](https://github.com/alvarodelcampoo/ListadoErasmus/commit/dd1124d).
 - jitesoft/go: [2e4355f](https://github.com/alvarodelcampoo/ListadoErasmus/commit/2e4355f).
 - Docker Hardened Image: [7a428a5](https://github.com/alvarodelcampoo/ListadoErasmus/commit/7a428a5). Su etiqueta `1` no trae make ni forma de instalarlo, así que uso `1-dev`, que también sigue a la última versión de Go y sí lo trae.
+- alpinelinux/golang: [7160687](https://github.com/alvarodelcampoo/ListadoErasmus/commit/7160687).
+- ubi10/go-toolset: [3e5e78b](https://github.com/alvarodelcampoo/ListadoErasmus/commit/3e5e78b).
+- oss/go/microsoft/golang: [04db053](https://github.com/alvarodelcampoo/ListadoErasmus/commit/04db053).
+- prometheus/golang-builder: [7442277](https://github.com/alvarodelcampoo/ListadoErasmus/commit/7442277).
+- chainguard/go: [2dcfc65](https://github.com/alvarodelcampoo/ListadoErasmus/commit/2dcfc65).
+- fedora: [329e106](https://github.com/alvarodelcampoo/ListadoErasmus/commit/329e106).
 
 ### Criterio 2: el tamaño
 
