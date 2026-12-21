@@ -58,12 +58,20 @@ Para cada candidata he hecho un Dockerfile que pasa los tests con `docker run -u
 - chainguard/go: [2dcfc65](https://github.com/alvarodelcampoo/ListadoErasmus/commit/2dcfc65).
 - fedora: [329e106](https://github.com/alvarodelcampoo/ListadoErasmus/commit/329e106).
 
-### Criterio 2: el tamaño
+### Medidas
 
-Mido el tamaño comprimido, que es lo que se baja de Docker Hub. La columna `CONTENT SIZE` de `docker images` sale a 0 en las imágenes que construyo yo, así que construyo cada una con el Dockerfile de su commit y la mido comprimida con `docker save <imagen> | gzip | wc -c`, porque las capas se guardan con gzip en Docker Hub.
+He construido cada imagen desde su commit, con la imagen base actualizada, y he medido lo que tardan en pasar los tests con hyperfine, con una vuelta de calentamiento y 10 medidas, ordenadas de la más rápida a la más lenta:
+
+`hyperfine -w 1 -r 10 'docker run --rm -u 1001 -t -v $(pwd):/app/test <imagen>'`
+
+![Lo que tarda cada imagen en pasar los tests](../images/Captura_tiempos.png)
+
+El tamaño lo mido comprimido con `docker save <imagen> | gzip | wc -c`, porque las capas se guardan con gzip en Docker Hub:
 
 ![Tamaño comprimido de cada imagen](../images/Captura_tamanos.png)
 
 ### Elección
 
-Me quedo con alpine, instalando yo Go y make, porque es la que menos ocupa. La siguiente, jitesoft/go, ocupa 14,8 MB más.
+La más rápida es openeuler/go, con 5,231 ± 0,062 s. Empatan con ella las que tienen el intervalo solapado: debian, fedora, golang, ubuntu, alpine, prometheus/golang-builder, chainguard/go y jitesoft/go. Las de Red Hat, Docker Hardened Image, alpinelinux/golang y Microsoft quedan fuera porque tardan más.
+
+De las que empatan, la que menos ocupa es alpine, con 72,7 MB, así que me quedo con ella, instalando yo Go y make. La siguiente es jitesoft/go, con 89,6 MB.
