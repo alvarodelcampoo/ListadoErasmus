@@ -8,8 +8,6 @@ on:
       - go.sum
       - Makefile
       - .github/workflows/contenedor.yml
-  schedule:
-    - cron: "0 6 * * 1"
 
 jobs:
   publicar:
