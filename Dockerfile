@@ -7,10 +7,10 @@ USER pruebas
 
 ENV GOPATH=/home/pruebas/gopath
 
-RUN --mount=type=bind,source=go.mod,target=/home/pruebas/proyecto/go.mod \
-    --mount=type=bind,source=go.sum,target=/home/pruebas/proyecto/go.sum \
-    --mount=type=bind,source=Makefile,target=/home/pruebas/proyecto/Makefile \
-    make -C /home/pruebas/proyecto installdeps
+COPY --chown=pruebas go.mod go.sum Makefile /home/pruebas/proyecto/
+
+RUN make -C /home/pruebas/proyecto installdeps \
+    && rm -rf /home/pruebas/proyecto
 
 ENV GOCACHE=/tmp/cache
 
