@@ -74,4 +74,4 @@ El tamaño lo mido comprimido con `docker save <imagen> | gzip | wc -c`, porque 
 
 La más rápida es openeuler/go, con 5,231 ± 0,062 s. Empatan con ella las que tienen el intervalo solapado: debian, fedora, golang, ubuntu, alpine, prometheus/golang-builder, chainguard/go y jitesoft/go. Las de Red Hat, Docker Hardened Image, alpinelinux/golang y Microsoft quedan fuera porque tardan más.
 
-De las que empatan, la que menos ocupa es alpine, con 72,7 MB, así que me quedo con ella, instalando yo Go y make. La siguiente es jitesoft/go, con 89,6 MB.
+De las que empatan, la que menos ocupa es alpine, con 72,7 MB, pero ya la ha usado casi toda la clase, así que me quedo con la siguiente, jitesoft/go, con 89,6 MB. Ya trae Go, así que solo le instalo make.
