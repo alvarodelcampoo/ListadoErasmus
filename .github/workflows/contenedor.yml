@@ -7,7 +7,6 @@ on:
       - go.mod
       - go.sum
       - Makefile
-      - README.md
       - .github/workflows/contenedor.yml
   schedule:
     - cron: "0 6 * * 1"
