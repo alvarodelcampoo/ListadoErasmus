@@ -6,7 +6,6 @@ on:
       - Dockerfile
       - go.mod
       - go.sum
-      - Makefile
       - .github/workflows/contenedor.yml
 
 jobs:
