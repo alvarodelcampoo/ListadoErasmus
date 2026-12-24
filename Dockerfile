@@ -7,9 +7,9 @@ USER pruebas
 
 ENV GOPATH=/home/pruebas/gopath
 
-COPY --chown=pruebas go.mod go.sum Makefile /home/pruebas/proyecto/
+COPY --chown=pruebas go.mod go.sum /home/pruebas/proyecto/
 
-RUN make -C /home/pruebas/proyecto installdeps \
+RUN go -C /home/pruebas/proyecto mod download \
     && rm -rf /home/pruebas/proyecto
 
 ENV GOCACHE=/tmp/cache
