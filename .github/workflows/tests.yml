@@ -1,14 +1,12 @@
-name: go-anterior
+name: go-desarrollo
 
 on: push
 
 jobs:
   tests:
     runs-on: ubuntu-latest
+    container: golang:tip
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version: oldstable
       - run: make installdeps
       - run: make test
