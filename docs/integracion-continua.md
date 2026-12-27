@@ -11,7 +11,7 @@ El tiempo desde que hago push hasta que sale el resultado en GitHub, que es lo q
 
 ## Reparto
 
-Elijo tres sistemas, dos de ellos aparte de GitHub, y cada uno prueba una versión de Go distinta. Go no tiene LTS, así que pruebo la anterior a la estable, que todavía tiene [soporte](https://go.dev/doc/devel/release#policy).
+Elijo tres sistemas, dos de ellos aparte de GitHub, y cada uno prueba una versión de Go distinta. Go no tiene LTS, así que pruebo la anterior a la estable, que todavía tiene [soporte](https://go.dev/doc/devel/release#policy). El proyecto funciona desde la 1.22, pero no pido una tan antigua porque ya no recibe correcciones.
 
 Los elijo por este orden: el de la versión estable, que va en la imagen del contenedor y tiene que poder usarla como entorno, el de la anterior y el de la de desarrollo.
 
