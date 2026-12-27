@@ -3,9 +3,10 @@ version: 2.1
 jobs:
   tests:
     docker:
-      - image: alvarodelcampo/listadoerasmus
+      - image: golang
     steps:
       - checkout
+      - run: make installdeps
       - run: make test
 
 workflows:

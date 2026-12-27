@@ -2,8 +2,9 @@ steps:
   - command:
       - make installdeps
       - make test
-    image: golang:tip
+    image: golang
 
 notify:
   - github_check:
       name: go-desarrollo
+
