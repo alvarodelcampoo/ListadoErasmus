@@ -1,0 +1,9 @@
+steps:
+  - command:
+      - make installdeps
+      - make test
+    image: golang:tip
+
+notify:
+  - github_check:
+      name: go-desarrollo
