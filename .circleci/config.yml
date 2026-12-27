@@ -1,0 +1,14 @@
+version: 2.1
+
+jobs:
+  tests:
+    docker:
+      - image: alvarodelcampo/listadoerasmus
+    steps:
+      - checkout
+      - run: make test
+
+workflows:
+  go-estable:
+    jobs:
+      - tests
