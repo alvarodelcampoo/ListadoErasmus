@@ -84,6 +84,3 @@ docker run -u 1001 -t -v `pwd`:/app/test alvarodelcampo/listadoerasmus
 
 Cómo he elegido la imagen base está en [docs/eleccion-contenedor.md](docs/eleccion-contenedor.md).
 
-## Integración continua
-
-[Integración continua](docs/integracion-continua.md)
