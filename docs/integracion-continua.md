@@ -22,3 +22,17 @@ Estos son los que cumplen los dos requisitos:
 - [GitHub Actions](https://docs.github.com/en/actions)
 - [CircleCI](https://circleci.com/docs/guides/plans-pricing/credits/)
 - [Buildkite](https://buildkite.com/pricing/)
+
+## Resultados
+
+Los he medido en la rama [medir-ci](https://github.com/alvarodelcampoo/ListadoErasmus/commits/medir-ci), con la misma imagen y las mismas órdenes en los tres:
+
+- Buildkite: 28,2 ± 2,7 s
+- CircleCI: 29,8 ± 6,3 s
+- GitHub Actions: 42,2 ± 3,5 s
+
+## Elección
+
+- **Versión estable: CircleCI.** Buildkite [no puede usar la imagen del contenedor](https://buildkite.com/docs/agent/buildkite-hosted/linux/custom-base-images), porque no arranca con el usuario root. De los otros dos, es el que menos tarda.
+- **Versión anterior: Buildkite.** Tarda menos que GitHub Actions.
+- **Versión de desarrollo: GitHub Actions.**
