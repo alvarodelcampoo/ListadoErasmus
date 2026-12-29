@@ -73,3 +73,13 @@ Las tareas del proyecto están en el `Makefile` y se ejecutan con `make` (si no 
 - `make test`: ejecuta los tests.
 
 La justificación de las herramientas elegidas está en [docs/automatizacion.md](docs/automatizacion.md).
+
+## Contenedor para los tests
+
+Los tests se pueden pasar sin instalar Go ni make, con la imagen [alvarodelcampo/listadoerasmus](https://hub.docker.com/r/alvarodelcampo/listadoerasmus) de Docker Hub:
+
+```
+docker run -u 1001 -t -v `pwd`:/app/test alvarodelcampo/listadoerasmus
+```
+
+Cómo he elegido la imagen base está en [docs/eleccion-contenedor.md](docs/eleccion-contenedor.md).
