@@ -11,9 +11,9 @@ El tiempo desde que hago push hasta que sale el resultado en GitHub, que es lo q
 
 ## Reparto
 
-Elijo tres sistemas, dos de ellos aparte de GitHub, y cada uno prueba una versión de Go distinta. Go no tiene LTS, así que pruebo la anterior a la estable, que todavía tiene [soporte](https://go.dev/doc/devel/release#policy). El proyecto funciona desde la 1.22, pero no pido una tan antigua porque ya no recibe correcciones.
+Elijo tres sistemas, dos de ellos aparte de GitHub, y cada uno prueba una versión de Go distinta: la estable, la mínima que pone el `go.mod` y la de desarrollo. Go no tiene LTS, por eso pruebo la mínima, que es la 1.22: con la 1.21 los subtests en paralelo comparten la variable del bucle y no prueban todos los casos.
 
-Los elijo por este orden: el de la versión estable, que va en la imagen del contenedor y tiene que poder usarla como entorno, el de la anterior y el de la de desarrollo.
+Los elijo por este orden: el de la versión estable, que va en la imagen del contenedor y tiene que poder usarla como entorno, el de la mínima y el de la de desarrollo.
 
 ## Sistemas
 
@@ -34,5 +34,5 @@ Los he medido en la rama [medir-ci](https://github.com/alvarodelcampoo/ListadoEr
 ## Elección
 
 - **Versión estable: CircleCI.** Buildkite [no puede usar la imagen del contenedor](https://buildkite.com/docs/agent/buildkite-hosted/linux/custom-base-images), porque no arranca con el usuario root. De los otros dos, es el que menos tarda.
-- **Versión anterior: Buildkite.** Tarda menos que GitHub Actions.
+- **Versión mínima: Buildkite.** Tarda menos que GitHub Actions.
 - **Versión de desarrollo: GitHub Actions.**
