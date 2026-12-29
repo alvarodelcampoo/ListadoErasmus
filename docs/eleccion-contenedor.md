@@ -8,7 +8,7 @@ Busco imágenes que ya traigan Go y sistemas operativos donde lo instalo yo.
 
 Solo son candidatas las que cumplen los tres:
 
-1. Tener Go 1.26.10 o superior, que es la versión mínima que pone el `go.mod`. Con una más vieja, los tests no pasan o Go tiene que descargar otra versión cada vez. En los sistemas operativos instalo yo la última.
+1. Tener Go 1.22 o superior, que es la versión mínima que pone el `go.mod`. Con una más vieja, los tests no pasan o Go tiene que descargar otra versión cada vez. En los sistemas operativos instalo yo la última.
 2. Tener una etiqueta que siga las versiones nuevas sin cambiar el `Dockerfile` (como `latest`), para recoger parches y actualizaciones en cada construcción.
 3. Tener soporte activo, es decir, no haber llegado a su fin de vida (EOL) según el soporte oficial o [endoflife.date](https://endoflife.date/), para seguir recibiendo arreglos de seguridad.
 
@@ -19,7 +19,7 @@ Solo son candidatas las que cumplen los tres:
 
 ### Candidatas
 
-He buscado el 20 de diciembre en Docker Hub, Quay y los registros de Red Hat, Microsoft y Chainguard. Estas son las que cumplen los tres requisitos.
+He buscado el 20 de diciembre, cuando el `go.mod` pedía la 1.26.10, en Docker Hub, Quay y los registros de Red Hat, Microsoft y Chainguard. Estas son las que cumplen los tres requisitos.
 
 Imágenes que ya traen Go. Todas tienen la 1.27.5, menos la de Microsoft, que tiene la 1.26.12:
 
