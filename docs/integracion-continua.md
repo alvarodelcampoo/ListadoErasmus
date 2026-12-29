@@ -7,7 +7,7 @@
 
 ## Criterio
 
-El tiempo desde que hago push hasta que sale el resultado en GitHub, que es lo que espero para saber si he roto algo. Lo mido 10 veces en cada sistema. Si se solapan los intervalos `media ± desviación`, elijo el que tenga menos desviación.
+El tiempo desde que hago push hasta que sale el resultado en GitHub, que es lo que espero para saber si he roto algo. Lo mido 10 veces en cada sistema. Si se solapan los intervalos `media ± desviación`, elijo el que tenga menos desviación. Después de medir lo compruebo también con la t de Student.
 
 ## Reparto
 
@@ -33,7 +33,7 @@ Los he medido en la rama [medir-ci](https://github.com/alvarodelcampoo/ListadoEr
 
 ![Lo que tarda cada sistema en las 10 medidas](../images/Grafica_tiempos_ci.png)
 
-Con la t de Student, GitHub Actions tarda más que CircleCI (t = 5,43; p < 0,001) y que Buildkite (t = 10,03; p < 0,001), así que la diferencia no parece casualidad.
+Con la [t de Student](../images/Captura_t_student.png), GitHub Actions tarda más que CircleCI (t = 5,43; p < 0,001) y que Buildkite (t = 10,03; p < 0,001), así que la diferencia no parece casualidad. De media, CircleCI solo tarda 1,6 s más que Buildkite, y esa diferencia sí puede ser casualidad (t = 0,73; p = 0,47).
 
 ## Elección
 
