@@ -7,4 +7,4 @@ steps:
 
 notify:
   - github_check:
-      name: go-anterior
+      name: go-minima
