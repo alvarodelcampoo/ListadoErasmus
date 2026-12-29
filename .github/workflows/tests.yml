@@ -3,7 +3,7 @@ name: go-desarrollo
 on: push
 
 jobs:
-  tests:
+  go-desarrollo:
     runs-on: ubuntu-latest
     container: golang:tip
     steps:
