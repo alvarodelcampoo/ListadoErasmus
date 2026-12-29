@@ -8,7 +8,7 @@ Busco imágenes que ya traigan Go y sistemas operativos donde lo instalo yo.
 
 Solo son candidatas las que cumplen los tres:
 
-1. Tener Go 1.26.10 o superior, que es la versión mínima que pone el `go.mod`. Con una más vieja, los tests no pasan o Go tiene que descargar otra versión cada vez. En los sistemas operativos instalo yo la última.
+1. Tener Go 1.22 o superior, que es la versión mínima que pone el `go.mod`. Con una más vieja, los tests no pasan o Go tiene que descargar otra versión cada vez. En los sistemas operativos instalo yo la última.
 2. Tener una etiqueta que siga las versiones nuevas sin cambiar el `Dockerfile` (como `latest`), para recoger parches y actualizaciones en cada construcción.
 3. Tener soporte activo, es decir, no haber llegado a su fin de vida (EOL) según el soporte oficial o [endoflife.date](https://endoflife.date/), para seguir recibiendo arreglos de seguridad.
 
@@ -19,7 +19,7 @@ Solo son candidatas las que cumplen los tres:
 
 ### Candidatas
 
-He buscado el 20 de diciembre en Docker Hub, Quay y los registros de Red Hat, Microsoft y Chainguard. Estas son las que cumplen los tres requisitos.
+He buscado el 20 de diciembre, cuando el `go.mod` pedía la 1.26.10, en Docker Hub, Quay y los registros de Red Hat, Microsoft y Chainguard. Estas son las que cumplen los tres requisitos.
 
 Imágenes que ya traen Go. Todas tienen la 1.27.5, menos la de Microsoft, que tiene la 1.26.12:
 
@@ -74,4 +74,4 @@ El tamaño lo mido comprimido con `docker save <imagen> | gzip | wc -c`, porque 
 
 La más rápida es openeuler/go, con 5,231 ± 0,062 s. Empatan con ella las que tienen el intervalo solapado: debian, fedora, golang, ubuntu, alpine, prometheus/golang-builder, chainguard/go y jitesoft/go. Las de Red Hat, Docker Hardened Image, alpinelinux/golang y Microsoft quedan fuera porque tardan más.
 
-De las que empatan, la que menos ocupa es alpine, con 72,7 MB, pero ya la ha usado casi toda la clase, así que me quedo con la siguiente, jitesoft/go, con 89,6 MB. Ya trae Go, así que solo le instalo make.
+De las que empatan, la que menos ocupa es alpine, con 72,7 MB, pero jitesoft/go solo ocupa 17 MB más, que apenas se notan al descargarla, y ya trae Go. Por eso me quedo con jitesoft/go, donde solo instalo make.
