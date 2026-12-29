@@ -31,6 +31,10 @@ Los he medido en la rama [medir-ci](https://github.com/alvarodelcampoo/ListadoEr
 - CircleCI: 29,8 ± 6,3 s
 - GitHub Actions: 42,2 ± 3,5 s
 
+![Lo que tarda cada sistema en las 10 medidas](../images/Grafica_tiempos_ci.png)
+
+Con la t de Student, GitHub Actions tarda más que CircleCI (t = 5,43; p < 0,001) y que Buildkite (t = 10,03; p < 0,001), así que la diferencia no parece casualidad.
+
 ## Elección
 
 - **Versión estable: CircleCI.** Buildkite [no puede usar la imagen del contenedor](https://buildkite.com/docs/agent/buildkite-hosted/linux/custom-base-images), porque no arranca con el usuario root. De los otros dos, es el que menos tarda.
