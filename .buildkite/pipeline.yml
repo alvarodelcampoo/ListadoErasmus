@@ -1,0 +1,10 @@
+steps:
+  - command:
+      - export GOTOOLCHAIN=go$$(go list -m -f '{{.GoVersion}}')
+      - make installdeps
+      - make test
+    image: golang
+
+notify:
+  - github_check:
+      name: go-minima

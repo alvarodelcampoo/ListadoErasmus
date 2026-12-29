@@ -1,0 +1,12 @@
+name: go-desarrollo
+
+on: push
+
+jobs:
+  go-desarrollo:
+    runs-on: ubuntu-latest
+    container: golang:tip
+    steps:
+      - uses: actions/checkout@v7
+      - run: make installdeps
+      - run: make test
